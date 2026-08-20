@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Despacho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+  :root{
+    --ink:#1A2333;
+    --paper:#EEF0E7;
+    --card:#FFFFFF;
+    --amber:#D98E3F;
+    --amber-bg:#FBF0DF;
+    --teal:#2E7D6B;
+    --teal-bg:#E4F0EC;
+    --rust:#C1442E;
+    --rust-bg:#FAE7E2;
+    --line:#D9D5C8;
+    --muted:#71757E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:14px;
+  }
+  .layout{display:flex;min-height:100vh;}
+
+  /* Sidebar */
+  .sidebar{
+    width:210px;
+    flex-shrink:0;
+    background:var(--ink);
+    color:#EDEFF3;
+    display:flex;
+    flex-direction:column;
+    padding:20px 0;
+  }
+  .brand{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:0.02em;
+    padding:0 20px 18px 20px;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+    margin-bottom:14px;
+  }
+  .brand span{display:block;font-family:'IBM Plex Mono',monospace;font-weight:400;font-size:10px;letter-spacing:0.14em;color:#9BA1AE;margin-top:4px;text-transform:uppercase;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;
+    padding:11px 20px;cursor:pointer;
+    font-size:13.5px;font-weight:500;color:#C7CBD4;
+    border-left:3px solid transparent;
+    transition:background .12s;
+  }
+  .nav-item:hover{background:rgba(255,255,255,0.05);}
+  .nav-item.active{background:rgba(255,255,255,0.08);color:#fff;border-left-color:var(--amber);}
+  .nav-icon{width:16px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--amber);}
+  .sidebar-foot{margin-top:auto;padding:14px 20px 0 20px;border-top:1px solid rgba(255,255,255,0.12);font-size:11px;color:#8B909B;font-family:'IBM Plex Mono',monospace;line-height:1.6;}
+  .admin-row{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .admin-link{background:none;border:none;padding:0;cursor:pointer;color:#8B909B;font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-decoration:underline;text-decoration-style:dotted;}
+  .admin-link:hover{color:#fff;}
+
+  /* Main */
+  .main{flex:1;padding:26px 24px 40px 24px;max-width:none;}
+
+  .ticket-header{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:20px 26px;
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .ticket-header::after{
+    content:"";
+    position:absolute;bottom:0;left:0;right:0;height:6px;
+    background:radial-gradient(circle at 6px 0, var(--paper) 4px, transparent 4.5px);
+    background-size:14px 6px;
+  }
+  .th-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:21px;}
+  .th-sub{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-top:5px;letter-spacing:0.03em;}
+  .th-counter{text-align:right;}
+  .th-counter .num{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;color:var(--rust);line-height:1;}
+  .th-counter.ok .num{color:var(--teal);}
+  .th-counter .lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+
+  h2.view-title{font-family:'Space Grotesk',sans-serif;font-size:17px;margin:0 0 4px 0;}
+  p.view-desc{color:var(--muted);margin:0 0 18px 0;font-size:13px;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:20px 22px;margin-bottom:18px;}
+
+  .btn{
+    font-family:'IBM Plex Sans',sans-serif;font-weight:500;font-size:13px;
+    background:var(--ink);color:#fff;border:none;border-radius:3px;
+    padding:9px 16px;cursor:pointer;
+  }
+  .btn:hover{opacity:0.88;}
+  .btn.secondary{background:transparent;color:var(--ink);border:1px solid var(--line);}
+  .btn.danger{background:transparent;color:var(--rust);border:1px solid var(--rust);}
+  .btn:disabled{opacity:0.5;cursor:default;}
+
+  input[type=text], input[type=email], input[type=password], select{
+    font-family:'IBM Plex Sans',sans-serif;font-size:13px;
+    padding:8px 10px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);
+  }
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{
+    text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);
+    padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  td{padding:9px 10px;border-bottom:1px solid #EEEBE1;font-family:'IBM Plex Sans',sans-serif;}
+  td.mono, .mono{font-family:'IBM Plex Mono',monospace;}
+  tr:hover td{background:#FAF9F5;}
+
+  .table-scroll{overflow-x:auto;}
+  .tbl-pendientes{table-layout:auto;width:100%;font-size:12px;}
+  .tbl-pendientes th{white-space:normal;line-height:1.25;vertical-align:bottom;font-size:11.5px;text-align:left;padding-right:14px;}
+  .tbl-pendientes td{white-space:nowrap;padding-right:14px;}
+  .tbl-pendientes td.desc-col{white-space:normal;word-break:break-word;font-size:11.5px;}
+  .tbl-pendientes td.cliente-col,.tbl-pendientes th.cliente-col{font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tbl-pendientes tr.row-cubierto td{color:#00A86B;}
+  .tbl-pendientes tr.row-cubierto td .orden-link{color:#00A86B;}
+  .tbl-pendientes td.cell-cubierto{font-weight:700;}
+  .tbl-pendientes td.fecha-vencida{color:#B3261E;background:#FFE066;font-weight:600;border-radius:3px;}
+
+  .tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;font-family:'IBM Plex Mono',monospace;}
+  .tag.falta{background:var(--rust-bg);color:var(--rust);}
+  .tag.ok{background:var(--teal-bg);color:var(--teal);}
+  .tag.traspaso{background:var(--amber-bg);color:var(--amber);}
+  .tag.prio-A{background:#1B9E4B;color:#FFFFFF;}
+  .tag.prio-B{background:#8BC34A;color:#1B3A0E;}
+  .tag.prio-C{background:#FFC107;color:#5C4400;}
+  .tag.prio-D{background:#FF8A3D;color:#5C2D00;}
+  .tag.prio-E{background:#E53935;color:#FFFFFF;}
+  .cards-row{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+  .stat-card{flex:1;min-width:150px;background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:14px 16px;}
+  .stat-card.warn{border-color:var(--rust);border-width:2px;background:#fff;}
+  .stat-card .num{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;}
+  .stat-card .lbl{font-size:12px;color:var(--muted);margin-top:2px;}
+  tr.row-falta{background:#fff;}
+  .prio-filter-group{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .prio-check{display:inline-flex;align-items:center;cursor:pointer;}
+  .prio-check input{position:absolute;opacity:0;width:0;height:0;}
+  .prio-check .tag{opacity:0.35;transition:opacity .12s;}
+  .prio-check input:checked + .tag{opacity:1;box-shadow:0 0 0 2px rgba(0,0,0,0.25);}
+
+  td.fecha-atrasada{color:var(--rust);font-weight:600;}
+  td.fecha-semana{color:var(--teal);font-weight:600;}
+
+  .orden-link{color:var(--teal);text-decoration:underline;text-decoration-style:dotted;cursor:pointer;font-weight:600;}
+  .orden-link:hover{color:var(--amber);}
+
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);}
+  .cal-header{background:var(--ink);}
+  .cal-headcell{color:#fff;font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;padding:8px 10px;border-right:1px solid rgba(255,255,255,.12);}
+  .cal-headcell:last-child{border-right:none;}
+  .cal-cell{min-height:104px;padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff;}
+  .cal-cell:nth-child(7n){border-right:none;}
+  .cal-cell.out-range{background:#F5F4EE;}
+  .cal-cell.out-range .cal-daynum{color:#C7C4B8;}
+  .cal-cell.today{background:var(--amber-bg);}
+  .cal-daynum{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px;}
+  .cal-cell.today .cal-daynum{color:var(--amber);}
+  .cal-orders{display:flex;flex-direction:column;gap:3px;}
+  .cal-order-chip{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 5px;border-radius:3px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cal-order-chip.falta{background:var(--rust-bg);color:var(--rust);}
+  .cal-order-chip.ok{background:var(--teal-bg);color:var(--teal);}
+  .cal-order-chip:hover{opacity:.75;}
+
+  .tip{position:relative;cursor:help;border-bottom:1px dotted var(--muted);}
+  .tip:hover::after{
+    content:attr(data-tip);
+    position:absolute;bottom:130%;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:#fff;padding:8px 11px;border-radius:4px;
+    font-size:11px;font-family:'IBM Plex Mono',monospace;white-space:nowrap;
+    z-index:60;box-shadow:0 6px 16px rgba(0,0,0,.28);
+  }
+  .tip:hover::before{
+    content:"";position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
+    border:5px solid transparent;border-top-color:var(--ink);margin-bottom:2px;z-index:60;
+  }
+
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(26,35,51,0.55);
+    display:flex;align-items:flex-start;justify-content:center;
+    padding:60px 20px;z-index:1000;
+  }
+  .modal-overlay.hidden{display:none;}
+  .modal-box{
+    background:var(--card);border-radius:5px;max-width:760px;width:100%;
+    max-height:78vh;overflow:auto;padding:24px 26px;position:relative;
+    box-shadow:0 16px 44px rgba(0,0,0,0.28);
+  }
+  .modal-close{
+    position:absolute;top:16px;right:18px;background:none;border:none;
+    font-size:16px;cursor:pointer;color:var(--muted);font-family:'IBM Plex Mono',monospace;
+  }
+  .modal-close:hover{color:var(--rust);}
+  .modal-box h3{font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0 20px 4px 0;}
+  .modal-cliente{font-size:13px;color:var(--ink);margin-bottom:6px;}
+  .modal-sub{color:var(--muted);font-size:12.5px;margin-bottom:16px;font-family:'IBM Plex Mono',monospace;}
+  .modal-total{margin-top:12px;font-size:12.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+  .modal-total b{color:var(--ink);}
+
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;}
+  .toolbar input[type=text]{width:220px;}
+
+  .empty-state{text-align:center;padding:50px 20px;color:var(--muted);}
+  .empty-state .big{font-family:'Space Grotesk',sans-serif;font-size:16px;color:var(--ink);margin-bottom:6px;}
+
+  .drop{
+    border:1.5px dashed var(--line);border-radius:5px;padding:26px;text-align:center;
+    background:#FBFAF6;cursor:pointer;transition:border-color .12s;
+  }
+  .drop:hover{border-color:var(--amber);}
+  .drop input{display:none;}
+  .drop .lbl{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;margin-bottom:4px;}
+  .drop .hint{font-size:12px;color:var(--muted);}
+  .import-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .file-status{margin-top:10px;font-size:12.5px;font-family:'IBM Plex Mono',monospace;}
+  .file-status.ok{color:var(--teal);}
+  .file-status.err{color:var(--rust);}
+
+  .cols-spec{background:#FBFAF6;border:1px solid var(--line);border-radius:4px;padding:12px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:10px;}
+  .cols-spec b{color:var(--ink);}
+
+  .barwrap{display:flex;align-items:center;gap:8px;}
+  .bar-track{flex:1;background:#EEEBE1;border-radius:3px;height:8px;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--teal);}
+  .bar-fill.low{background:var(--rust);}
+
+  .sucursal-group{margin-bottom:22px;}
+  .sucursal-group h3{font-family:'Space Grotesk',sans-serif;font-size:14.5px;margin:0 0 8px 0;display:flex;align-items:center;gap:8px;}
+  .sucursal-group h3 .count{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;color:var(--muted);}
+
+  .loading{padding:40px;text-align:center;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:12px;}
+
+  .prompt-box{max-width:360px;}
+  .prompt-box h3{font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0 0 12px 0;}
+  .prompt-box p{font-size:13px;color:var(--muted);margin:0 0 14px 0;line-height:1.5;}
+  .prompt-box input[type=password],.prompt-box input[type=email]{width:100%;margin-bottom:6px;}
+  .prompt-error{color:var(--rust);font-size:12px;margin:4px 0 10px 0;min-height:14px;}
+  .prompt-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">Control Despacho<span>pedidos · stock · sucursales</span></div>
+    <div id="navItems"></div>
+    <div class="sidebar-foot" id="sidebarMeta">Sin datos cargados</div>
+  </div>
+  <div class="main" id="main">
+    <div class="loading">Cargando datos guardados…</div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="ordenModalOverlay">
+  <div class="modal-box" id="ordenModalBox"></div>
+</div>
+
+<div class="modal-overlay hidden" id="promptModalOverlay">
+  <div class="modal-box prompt-box" id="promptModalBox"></div>
+</div>
+
+<script>
+const STORE = {
+  pedidos: 'pedidos-data',
+  stock: 'stock-data',
+  meta: 'meta-info',
+  abastecimiento: 'abastecimiento-data',
+  abastMeta: 'abastecimiento-meta',
+  empaquetado: 'empaquetado-data',
+  empaquetadoMeta: 'empaquetado-meta'
+};
+
+
+const NAV_ITEMS = [
+  {view:'importar',   icon:'01', label:'Importar datos', adminOnly:true},
+  {view:'pendientes', icon:'02', label:'Pendientes por despachar'},
+  {view:'sku',        icon:'03', label:'Stock por SKU'},
+  {view:'traspasos',  icon:'04', label:'Sugerencias de traspaso'},
+  {view:'calendario', icon:'05', label:'Calendario de despacho'},
+  {view:'abastecimiento', icon:'06', label:'Abastecimiento'}
+];
+
+let state = {
+  view: 'pendientes',
+  isAdmin: false,
+  pedidos: [],   // {sku, sucursal, cantidad}
+  stock: [],     // {sku, sucursal, cantidad}
+  meta: null,    // {pedidosFile, stockFile, updatedAt}
+  loading: true,
+  searchSku: '',
+  filterSucursal: '',
+  filterFamilia: '',
+  filterEstado: '',
+  filterCliente: '',
+  filterDobleSecado: false,
+  fileErrors: {pedidos: null, stock: null, ventas: null, empaquetado: null},
+  storageWarning: null,
+  abastecimiento: [],   // {sku, sucursal, unidades12m, vpd, prioridad}
+  abastMeta: null,      // {fileName, updatedAt, periodoDesde, periodoHasta, filasVentana}
+  empaquetado: [],       // {sku, unidadesPorPaquete}
+  empaquetadoMeta: null,
+  filterSucursalAbast: '',
+  filterPrioridadAbast: [],
+  filterFamiliaAbast: '',
+  soloReponerAbast: false
+};
+
+// ---------- configuración de Supabase ----------
+// Reemplaza estos dos valores por los de tu proyecto (Project Settings > API en Supabase).
+// La "anon key" está diseñada para ir en código público del lado del cliente — es segura de exponer aquí.
+const SUPABASE_URL = 'https://lcsuqxnforcsredqffrb.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_vyL16T21XXlPwZ0CyFjW-w_Pn8g9mke';
+
+const STORAGE_AVAILABLE = (SUPABASE_URL !== 'TU_PROJECT_URL_AQUI' && SUPABASE_ANON_KEY !== 'TU_ANON_KEY_AQUI');
+const supabaseClient = STORAGE_AVAILABLE
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+// ---------- storage helpers (tabla app_storage: key text, value jsonb) ----------
+async function storageGet(key){
+  if(!STORAGE_AVAILABLE) return null;
+  try{
+    const {data, error} = await supabaseClient.from('app_storage').select('value').eq('key', key).maybeSingle();
+    if(error) throw error;
+    return data ? data.value : null;
+  }catch(e){ console.error('storage get failed', e); return null; }
+}
+async function storageSet(key, value){
+  if(!STORAGE_AVAILABLE) return false;
+  try{
+    const {error} = await supabaseClient.from('app_storage').upsert({key, value, updated_at: new Date().toISOString()});
+    if(error) throw error;
+    return true;
+  }catch(e){ console.error('storage set failed', e); return false; }
+}
+async function storageDelete(key){
+  if(!STORAGE_AVAILABLE) return;
+  try{ await supabaseClient.from('app_storage').delete().eq('key', key); }catch(e){}
+}
+
+// ---------- autenticación del administrador (Supabase Auth) ----------
+async function adminLogin(email, password){
+  if(!STORAGE_AVAILABLE) return {error: 'La base de datos aún no está configurada (faltan SUPABASE_URL / SUPABASE_ANON_KEY).'};
+  const {data, error} = await supabaseClient.auth.signInWithPassword({email, password});
+  if(error) return {error: error.message === 'Invalid login credentials' ? 'Correo o clave incorrectos.' : error.message};
+  state.isAdmin = true;
+  return {error: null};
+}
+async function adminLogout(){
+  if(STORAGE_AVAILABLE) await supabaseClient.auth.signOut();
+  state.isAdmin = false;
+  if(state.view === 'importar') state.view = 'pendientes';
+  render();
+}
+
+// ---------- normalization ----------
+function normKey(s){
+  return (s||'').toString().trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+function escapeAttr(s){
+  return (s||'').toString().replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+// ---------- nombres de sucursal ----------
+// Mapa código → nombre. El código sigue siendo el dato interno usado para agrupar
+// y cruzar pedidos/stock; esto solo cambia cómo se muestra en pantalla.
+const SUCURSAL_NAMES = {
+  '101': 'Concón',
+  '301': 'Llanquihue',
+  '501': 'Quirihue',
+  '201': 'Maitencillo',
+  '701': 'Temuco',
+  '801': 'Castro',
+  'RM1': 'Chicureo',
+  '901': 'Panguipulli',
+  '602': 'Litueche'
+};
+// Mapa nombre normalizado (sin tildes/mayúsculas) → código, para reconocer la
+// sucursal sin importar si el Excel trae el código o el nombre escrito.
+const SUCURSAL_NAME_TO_CODE = {};
+for(const code in SUCURSAL_NAMES){
+  SUCURSAL_NAME_TO_CODE[normKey(SUCURSAL_NAMES[code])] = code;
+}
+// Normaliza cualquier valor de sucursal (código o nombre, pedidos o stock) al
+// mismo código canónico, para que el cruce entre archivos funcione aunque
+// cada Excel use una forma distinta de identificar la sucursal.
+function canonicalSucursal(raw){
+  const c = (raw||'').toString().trim();
+  if(!c) return c;
+  const upper = c.toUpperCase();
+  if(SUCURSAL_NAMES[upper]) return upper; // ya es un código válido
+  const byName = SUCURSAL_NAME_TO_CODE[normKey(c)];
+  if(byName) return byName; // vino como nombre, se convierte a código
+  return c; // sucursal desconocida: se deja tal cual
+}
+function sucLabel(code){
+  const c = (code||'').toString().trim();
+  const name = SUCURSAL_NAMES[c] || SUCURSAL_NAMES[c.toUpperCase()];
+  return name || c;
+}
+const ALIASES = {
+  sku: ['sku','codigo','cod','cod sku','codigo sku','codigo producto','cod. sku','koprct'],
+  sucursal: ['sucursal','tienda','local','punto de venta','pdv','sucursal destino','sudo'],
+  // Bodega de despacho físico — campo aparte de "sucursal" (que sigue siendo el
+  // nombre a mostrar). BOSULIDO en Pedidos, KOBO en Stock. Se usa solo para
+  // cruzar/calcular disponibilidad, no para agrupar ni mostrar en pantalla.
+  bodegaPedidos: ['bosulido'],
+  bodegaStock: ['kobo'],
+  cantidadPedida: ['cantidad pedida','pedido','cant pedida','cantidad','qty pedida','pendiente','cant. pedida'],
+  stockDisp: ['stock','stock disponible','disponible','cantidad disponible','existencia','stock actual'],
+  descripcion: ['descripcion','descripción','desc','nombre producto','nombre','glosa','detalle','nokoprct'],
+  familia: ['familia','categoria','categoría','linea','línea','grupo','grupo producto','rubro'],
+  fechaPedido: ['fecha pedido','fecha de pedido','f. pedido','fecha solicitud','fecha','f pedido','fecha emision','fecha emisión'],
+  fechaCompromiso: ['feer','fecha compromiso','fecha comprometida','fecha entrega comprometida','fecha compromiso entrega','fecha de entrega'],
+  numeroOrden: ['numero de orden','número de orden','n° orden','n de orden','nro orden','numero orden','número orden','orden compra','n° oc','oc','orden','num orden'],
+  entregado: ['entregado','cantidad entregada','cant entregada','despachado','cant. entregado'],
+  cliente: ['cliente','nombre cliente','razon social','cliente nombre','razón social'],
+  tipoDocumento: ['tido','tipo documento','tipo doc','tipo de documento'],
+  numeroDocumento: ['nudo','numero documento','número documento','n documento','num documento','nro documento'],
+  categoria: ['categoria','categoría','prioridad','prioridad rotacion','clase abc','clasificacion'],
+  vpd: ['venta promedio diaria (vpd)','vpd','venta promedio diaria','promedio venta diaria'],
+  leadTimeDias: ['lead time (lt) en dias','lead time','tiempo de reposicion','tiempo de reposición','lt'],
+  stockSeguridad: ['stock de seguridad (ss)','stock de seguridad','stock seguridad','ss'],
+  puntoReorden: ['punto de reorden (rop)','punto de reorden','rop'],
+  stockObjetivo: ['stock objetivo pzs','stock optimo pzs','stock objetivo','stock optimo'],
+  familiaProducto: ['fmpr','familia','familia de producto','familia producto'],
+  codigoEmpaque: ['codigo','sku','cod'],
+  unidadesPorPaquete: ['unxpaq','un x paq','unidades por paquete','uds x paquete','unidades x paquete','cant x paquete','cantidad por paquete']
+};
+function findHeader(headers, aliasList){
+  const normed = headers.map(h => ({raw:h, n: normKey(h)}));
+  for(const alias of aliasList){
+    const found = normed.find(h => h.n === alias);
+    if(found) return found.raw;
+  }
+  // fallback: partial match
+  for(const alias of aliasList){
+    const found = normed.find(h => h.n.includes(alias));
+    if(found) return found.raw;
+  }
+  return null;
+}
+
+function parseFechaLoose(v){
+  if(!v) return null;
+  if(v instanceof Date) return isNaN(v.getTime()) ? null : new Date(v.getFullYear(), v.getMonth(), v.getDate());
+  const s = v.toString().trim();
+  if(!s) return null;
+  // yyyy-mm-dd
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return new Date(+m[1], +m[2]-1, +m[3]);
+  // dd-mm-yyyy o dd/mm/yyyy
+  m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if(m) return new Date(+m[3], +m[2]-1, +m[1]);
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function addBusinessDays(date, days){
+  const d = new Date(date.getTime());
+  let added = 0;
+  while(added < days){
+    d.setDate(d.getDate() + 1);
+    const dow = d.getDay(); // 0=domingo, 6=sabado
+    if(dow !== 0 && dow !== 6) added++;
+  }
+  return d;
+}
+
+function fmtDateOnly(d){
+  if(!d) return '—';
+  return d.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+
+function startOfDay(d){
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function currentWeekBounds(){
+  const today = startOfDay(new Date());
+  const dow = today.getDay(); // 0=domingo..6=sabado
+  const diffToMonday = dow === 0 ? -6 : 1 - dow;
+  const monday = new Date(today.getTime());
+  monday.setDate(monday.getDate() + diffToMonday);
+  const sunday = new Date(monday.getTime());
+  sunday.setDate(sunday.getDate() + 6);
+  return {monday, sunday};
+}
+
+function classifyFechaEstimada(fecha){
+  if(!fecha) return '';
+  const today = startOfDay(new Date());
+  const f = startOfDay(fecha);
+  if(f < today) return 'fecha-atrasada';
+  const {monday, sunday} = currentWeekBounds();
+  if(f >= monday && f <= sunday) return 'fecha-semana';
+  return '';
+}
+
+// SKU de doble secado: la Descripción incluye "MCA SECO" o "CCA SECO".
+function esDobleSecado(descripcion){
+  const d = (descripcion||'').toString().toUpperCase();
+  return d.includes('MCA SECO') || d.includes('CCA SECO');
+}
+
+function compareOrden(a, b){
+  const an = (a===''||a==null) ? null : Number(a);
+  const bn = (b===''||b==null) ? null : Number(b);
+  if(an!=null && !isNaN(an) && bn!=null && !isNaN(bn)) return an - bn;
+  return (a||'').toString().localeCompare((b||'').toString(), undefined, {numeric:true});
+}
+
+// Interpreta números en formato chileno: punto = separador de miles, coma = decimal.
+// Ej: "1.189" -> 1189 · "1.189,5" -> 1189.5 · "12,5" -> 12.5 · "100.5" (ambiguo, 1 grupo de 1 dígito) -> 100.5
+function parseNumberLoose(v){
+  if(typeof v === 'number') return v;
+  if(v == null) return 0;
+  let s = v.toString().trim();
+  if(!s) return 0;
+  s = s.replace(/\s/g,'');
+  const hasComma = s.includes(',');
+  const hasDot = s.includes('.');
+  if(hasComma && hasDot){
+    // formato chileno: puntos de miles + coma decimal -> quitar puntos, coma pasa a punto
+    s = s.replace(/\./g,'').replace(',', '.');
+  } else if(hasComma && !hasDot){
+    // solo coma -> es el separador decimal
+    s = s.replace(',', '.');
+  } else if(hasDot){
+    // solo puntos: si cada grupo posterior tiene 3 dígitos, son separadores de miles
+    const parts = s.split('.');
+    const looksThousands = parts.length > 1 && parts.slice(1).every(p => p.length === 3) && parts[0].length <= 3;
+    if(looksThousands) s = parts.join('');
+  }
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function parseSheetRows(rows, qtyAliases, bodegaAliases){
+  if(!rows.length) return {error:'El archivo no tiene filas.'};
+  const headers = Object.keys(rows[0]);
+  const skuH = findHeader(headers, ALIASES.sku);
+  const sucH = findHeader(headers, ALIASES.sucursal);
+  const bodH = bodegaAliases ? findHeader(headers, bodegaAliases) : null;
+  const qtyH = findHeader(headers, qtyAliases);
+  const descH = findHeader(headers, ALIASES.descripcion);
+  const famH = findHeader(headers, ALIASES.familia);
+  const fechaH = findHeader(headers, ALIASES.fechaPedido);
+  const fechaCompH = findHeader(headers, ALIASES.fechaCompromiso);
+  const ordenH = findHeader(headers, ALIASES.numeroOrden);
+  const entregadoH = findHeader(headers, ALIASES.entregado);
+  const clienteH = findHeader(headers, ALIASES.cliente);
+  const tipoDocH = findHeader(headers, ALIASES.tipoDocumento);
+  const numDocH = findHeader(headers, ALIASES.numeroDocumento);
+  if(!skuH || !sucH || !qtyH){
+    return {error: `No se reconocieron las columnas. Encontradas: ${headers.join(', ')}. Se requiere columna de SKU, Sucursal y Cantidad.`};
+  }
+  const out = [];
+  for(const r of rows){
+    const sku = (r[skuH]||'').toString().trim();
+    const sucursal = canonicalSucursal((r[sucH]||'').toString().trim());
+    // Bodega física de despacho (BOSULIDO en Pedidos, KOBO en Stock). Si la columna
+    // no viene en el archivo, o la fila no trae dato, se usa la sucursal como bodega
+    // (comportamiento anterior, sin romper archivos que no tengan esta columna).
+    const bodegaRaw = bodH ? (r[bodH]||'').toString().trim() : '';
+    const bodega = bodegaRaw ? canonicalSucursal(bodegaRaw) : sucursal;
+    const cantidadPedida = parseNumberLoose(r[qtyH]);
+    const entregado = entregadoH ? parseNumberLoose(r[entregadoH]) : 0;
+    const cantidad = Math.max(0, cantidadPedida - entregado);
+    const descripcion = descH ? (r[descH]||'').toString().trim() : '';
+    const familia = famH ? (r[famH]||'').toString().trim() : '';
+    const fechaPedido = fechaH ? parseFechaLoose(r[fechaH]) : null;
+    const fechaCompromiso = fechaCompH ? parseFechaLoose(r[fechaCompH]) : null;
+    const numeroOrden = ordenH ? (r[ordenH]||'').toString().trim() : '';
+    const cliente = clienteH ? (r[clienteH]||'').toString().trim() : '';
+    const tipoDocumento = tipoDocH ? (r[tipoDocH]||'').toString().trim() : '';
+    const numeroDocumento = numDocH ? (r[numDocH]||'').toString().trim() : '';
+    if(!sku || !sucursal) continue;
+    out.push({sku, sucursal, bodega, cantidad, cantidadPedida, entregado, descripcion, familia, fechaPedido, fechaCompromiso, numeroOrden, cliente, tipoDocumento, numeroDocumento});
+  }
+  if(!out.length) return {error:'No se pudieron leer filas válidas del archivo.'};
+  return {rows: out};
+}
+
+function readFile(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try{
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, {type:'array', cellDates:true});
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, {defval:'', raw:true});
+        resolve(rows);
+      }catch(err){ reject(err); }
+    };
+    reader.onerror = reject;
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function handleFile(kind, file){
+  if(!file) return;
+  try{
+    const rows = await readFile(file);
+    const aliases = kind === 'pedidos' ? ALIASES.cantidadPedida : ALIASES.stockDisp;
+    const bodegaAliases = kind === 'pedidos' ? ALIASES.bodegaPedidos : ALIASES.bodegaStock;
+    const parsed = parseSheetRows(rows, aliases, bodegaAliases);
+    if(parsed.error){
+      state.fileErrors[kind] = parsed.error;
+      render();
+      return;
+    }
+    state.fileErrors[kind] = null;
+    state[kind] = parsed.rows;
+    const savedRows = await storageSet(STORE[kind], parsed.rows);
+    const meta = state.meta || {};
+    meta[kind + 'File'] = file.name;
+    meta[kind + 'UpdatedAt'] = new Date().toISOString();
+    state.meta = meta;
+    const savedMeta = await storageSet(STORE.meta, meta);
+    state.storageWarning = (!STORAGE_AVAILABLE)
+      ? 'Este archivo se ve solo en tu pantalla: falta configurar SUPABASE_URL/SUPABASE_ANON_KEY en el código. Tu equipo no verá estos datos hasta que la base de datos esté conectada.'
+      : (!savedRows || !savedMeta)
+        ? 'Los datos se cargaron en tu pantalla, pero no se pudieron guardar en la base de datos. Intenta de nuevo; si persiste, recarga la página.'
+        : null;
+    render();
+  }catch(err){
+    state.fileErrors[kind] = 'No se pudo leer el archivo. Verifica que sea un Excel o CSV válido.';
+    render();
+  }
+}
+
+async function resetData(){
+  state.pedidos = [];
+  state.stock = [];
+  state.meta = null;
+  state.fileErrors = {pedidos:null, stock:null, ventas: state.fileErrors.ventas};
+  await storageDelete(STORE.pedidos);
+  await storageDelete(STORE.stock);
+  await storageDelete(STORE.meta);
+  render();
+}
+
+// ---------- abastecimiento: estudio de Stock Óptimo -> alertas de reposición ----------
+function parseStockOptimoRows(rows){
+  if(!rows.length) return {error:'El archivo no tiene filas.'};
+  const headers = Object.keys(rows[0]);
+  const skuH = findHeader(headers, ALIASES.sku);
+  const sucH = findHeader(headers, ALIASES.sucursal);
+  const ssH = findHeader(headers, ALIASES.stockSeguridad);
+  const ropH = findHeader(headers, ALIASES.puntoReorden);
+  const catH = findHeader(headers, ALIASES.categoria);
+  const vpdH = findHeader(headers, ALIASES.vpd);
+  const ltH = findHeader(headers, ALIASES.leadTimeDias);
+  const objH = findHeader(headers, ALIASES.stockObjetivo);
+  const descH = findHeader(headers, ALIASES.descripcion);
+  const famH = findHeader(headers, ALIASES.familiaProducto);
+  if(!skuH || !sucH || !ssH || !ropH){
+    const faltan = [!skuH&&'SKU', !sucH&&'Sucursal', !ssH&&'Stock de Seguridad', !ropH&&'Punto de Reorden'].filter(Boolean).join(', ');
+    return {error: `No se encontraron las columnas: ${faltan}. Revisa los encabezados del Excel.`};
+  }
+  const result = [];
+  const sucursalesVistas = new Set();
+  for(const r of rows){
+    const sku = (r[skuH]||'').toString().trim();
+    const sucursal = canonicalSucursal((r[sucH]||'').toString().trim());
+    if(!sku || !sucursal) continue;
+    sucursalesVistas.add(sucursal);
+    result.push({
+      sku, sucursal,
+      descripcion: descH ? (r[descH]||'').toString().trim() : '',
+      prioridad: catH ? (r[catH]||'').toString().trim().toUpperCase() : '',
+      familia: famH ? (r[famH]||'').toString().trim().toUpperCase() : '',
+      vpd: vpdH ? parseNumberLoose(r[vpdH]) : 0,
+      leadTime: ltH ? parseNumberLoose(r[ltH]) : null,
+      stockSeguridad: Math.round(parseNumberLoose(r[ssH])),
+      puntoReorden: Math.round(parseNumberLoose(r[ropH])),
+      stockObjetivo: objH ? Math.round(parseNumberLoose(r[objH])) : null
+    });
+  }
+  if(!result.length) return {error:'No se pudo leer ninguna fila válida (revisa SKU y Sucursal).'};
+  const conFamilia = result.filter(r => r.familia).length;
+  return {
+    error: null,
+    rows: result,
+    meta: {
+      filasTotal: result.length,
+      sucursales: [...sucursalesVistas].sort(),
+      columnaFamiliaDetectada: famH || null,
+      filasConFamilia: conFamilia,
+      headersDelArchivo: headers
+    }
+  };
+}
+
+async function handleStockOptimoFile(file){
+  if(!file) return;
+  const MAX_MB = 15;
+  if(file.size > MAX_MB*1024*1024){
+    state.fileErrors.ventas = `El archivo pesa ${(file.size/1024/1024).toFixed(1)} MB — es demasiado grande para procesarlo aquí (máx. recomendado ~${MAX_MB} MB).`;
+    render();
+    return;
+  }
+  try{
+    const rows = await readFile(file);
+    const parsed = parseStockOptimoRows(rows);
+    if(parsed.error){
+      state.fileErrors.ventas = parsed.error;
+      render();
+      return;
+    }
+    state.fileErrors.ventas = null;
+    state.abastecimiento = parsed.rows;
+    const meta = {...parsed.meta, fileName: file.name, updatedAt: new Date().toISOString()};
+    state.abastMeta = meta;
+    const savedRows = await storageSet(STORE.abastecimiento, state.abastecimiento);
+    const savedMeta = await storageSet(STORE.abastMeta, meta);
+    state.storageWarning = (!STORAGE_AVAILABLE)
+      ? 'Este archivo se ve solo en tu pantalla: falta configurar la base de datos (SUPABASE_URL/SUPABASE_ANON_KEY).'
+      : (!savedRows || !savedMeta)
+        ? 'Los datos se cargaron en tu pantalla, pero no se pudieron guardar en la base de datos. Intenta de nuevo.'
+        : null;
+    render();
+  }catch(err){
+    state.fileErrors.ventas = 'No se pudo leer el archivo. Verifica que sea un Excel o CSV válido.';
+    render();
+  }
+}
+
+async function resetAbastecimiento(){
+  state.abastecimiento = [];
+  state.abastMeta = null;
+  state.fileErrors.ventas = null;
+  await storageDelete(STORE.abastecimiento);
+  await storageDelete(STORE.abastMeta);
+  render();
+}
+
+// ---------- empaquetado: SKU -> unidades por paquete (para convertir saldo de piezas a paquetes) ----------
+function parseEmpaquetadoRows(rows){
+  if(!rows.length) return {error:'El archivo no tiene filas.'};
+  const headers = Object.keys(rows[0]);
+  const skuH = findHeader(headers, ALIASES.codigoEmpaque);
+  const unxpaqH = findHeader(headers, ALIASES.unidadesPorPaquete);
+  if(!skuH || !unxpaqH){
+    const faltan = [!skuH&&'Código/SKU', !unxpaqH&&'UNxPAQ'].filter(Boolean).join(', ');
+    return {error: `No se encontraron las columnas: ${faltan}. Revisa los encabezados del Excel.`};
+  }
+  const result = [];
+  for(const r of rows){
+    const sku = (r[skuH]||'').toString().trim();
+    const unidadesPorPaquete = parseNumberLoose(r[unxpaqH]);
+    if(!sku || !unidadesPorPaquete) continue;
+    result.push({sku, unidadesPorPaquete});
+  }
+  if(!result.length) return {error:'No se pudo leer ninguna fila válida (revisa Código y UNxPAQ).'};
+  return {error: null, rows: result, meta: {filasTotal: result.length}};
+}
+
+async function handleEmpaquetadoFile(file){
+  if(!file) return;
+  try{
+    const rows = await readFile(file);
+    const parsed = parseEmpaquetadoRows(rows);
+    if(parsed.error){
+      state.fileErrors.empaquetado = parsed.error;
+      render();
+      return;
+    }
+    state.fileErrors.empaquetado = null;
+    state.empaquetado = parsed.rows;
+    const meta = {...parsed.meta, fileName: file.name, updatedAt: new Date().toISOString()};
+    state.empaquetadoMeta = meta;
+    await storageSet(STORE.empaquetado, state.empaquetado);
+    await storageSet(STORE.empaquetadoMeta, meta);
+    render();
+  }catch(err){
+    state.fileErrors.empaquetado = 'No se pudo leer el archivo. Verifica que sea un Excel o CSV válido.';
+    render();
+  }
+}
+
+async function resetEmpaquetado(){
+  state.empaquetado = [];
+  state.empaquetadoMeta = null;
+  state.fileErrors.empaquetado = null;
+  await storageDelete(STORE.empaquetado);
+  await storageDelete(STORE.empaquetadoMeta);
+  render();
+}
+
+function computeAbastecimiento(){
+  const stockAgg = aggregate(state.stock);
+  const descMap = buildDescMap();
+  const empaqMap = {};
+  for(const e of state.empaquetado) empaqMap[e.sku] = e.unidadesPorPaquete;
+  const items = state.abastecimiento.map(r => {
+    const stockActual = stockAgg[r.sku + '|' + r.sucursal] || 0;
+    const necesitaReponer = stockActual < r.puntoReorden;
+    const objetivo = r.stockObjetivo != null ? r.stockObjetivo : r.puntoReorden;
+    const saldoPiezas = Math.max(0, objetivo - stockActual);
+    const esMadi = r.familia === 'MADI';
+    const unidadesPorPaquete = empaqMap[r.sku] || null;
+    const saldoPaquetes = esMadi && unidadesPorPaquete ? Math.ceil(saldoPiezas / unidadesPorPaquete) : null;
+    const sinEmpaque = esMadi && !unidadesPorPaquete && saldoPiezas > 0;
+    return {...r, stockActual, necesitaReponer, saldoPiezas, saldoPaquetes, sinEmpaque,
+             descripcion: r.descripcion || descMap[r.sku] || ''};
+  });
+  items.sort((a,b) => {
+    if(a.necesitaReponer !== b.necesitaReponer) return a.necesitaReponer ? -1 : 1;
+    if(a.prioridad !== b.prioridad) return (a.prioridad||'Z').localeCompare(b.prioridad||'Z');
+    return (b.puntoReorden - b.stockActual) - (a.puntoReorden - a.stockActual);
+  });
+  return items;
+}
+
+// combinaciones SKU+sucursal con stock o pedidos vivos que el estudio NO cubre (p.ej. sucursales o SKU nuevos)
+function abastecimientoGaps(){
+  if(!state.abastecimiento.length) return {sucursalesFaltantes:[], combosFaltantes:0};
+  const cubiertas = new Set(state.abastecimiento.map(r => r.sku+'|'+r.sucursal));
+  const sucursalesEstudio = new Set(state.abastecimiento.map(r => r.sucursal));
+  const liveKeys = new Set([...state.stock, ...state.pedidos].map(r => r.sku+'|'+r.sucursal));
+  const sucursalesLive = new Set([...state.stock, ...state.pedidos].map(r => r.sucursal));
+  const sucursalesFaltantes = [...sucursalesLive].filter(s => !sucursalesEstudio.has(s)).sort();
+  const combosFaltantes = [...liveKeys].filter(k => !cubiertas.has(k)).length;
+  return {sucursalesFaltantes, combosFaltantes};
+}
+
+// ---------- computations ----------
+// field: 'sucursal' (por defecto, para Abastecimiento/Stock por SKU/Traspasos)
+// o 'bodega' (para el cruce real de disponibilidad en Pendientes por despachar).
+function aggregate(rows, field){
+  field = field || 'sucursal';
+  const map = {};
+  for(const r of rows){
+    const val = r[field] || r.sucursal;
+    const key = r.sku + '|' + val;
+    map[key] = (map[key]||0) + r.cantidad;
+  }
+  return map;
+}
+
+function buildDescMap(){
+  const map = {};
+  for(const r of state.pedidos){
+    if(r.descripcion && !map[r.sku]) map[r.sku] = r.descripcion;
+  }
+  for(const r of state.stock){
+    if(r.descripcion && !map[r.sku]) map[r.sku] = r.descripcion;
+  }
+  return map;
+}
+
+function buildFamiliaMap(){
+  const map = {};
+  for(const r of state.pedidos){
+    if(r.familia && !map[r.sku]) map[r.sku] = r.familia;
+  }
+  for(const r of state.stock){
+    if(r.familia && !map[r.sku]) map[r.sku] = r.familia;
+  }
+  return map;
+}
+
+function computeAll(){
+  const pedAgg = aggregate(state.pedidos);
+  const stockAgg = aggregate(state.stock);
+  const descMap = buildDescMap();
+  const familiaMap = buildFamiliaMap();
+  const items = [];
+  for(const key in pedAgg){
+    const [sku, sucursal] = key.split('|');
+    const pedido = pedAgg[key];
+    const stock = stockAgg[key] || 0;
+    const faltante = Math.max(0, pedido - stock);
+    items.push({sku, sucursal, pedido, stock, faltante, descripcion: descMap[sku] || '', familia: familiaMap[sku] || ''});
+  }
+  items.sort((a,b) => b.faltante - a.faltante || a.sucursal.localeCompare(b.sucursal) || a.sku.localeCompare(b.sku));
+  return {items, pedAgg, stockAgg, descMap, familiaMap};
+}
+
+// Asigna el stock disponible de cada BODEGA (despacho físico) a las líneas de
+// pedido de un mismo SKU, en orden: primero por fecha de pedido (más antigua
+// primero); si la fecha coincide (o no hay fecha), se usa el número de orden de
+// menor a mayor. La agrupación y el orden que ve el usuario siguen siendo por
+// sucursal (donde se registró la venta) — la bodega solo determina de dónde
+// sale el stock.
+function buildOrderLines(){
+  const stockAgg = aggregate(state.stock, 'bodega');
+  const pedAgg = aggregate(state.pedidos, 'bodega');
+  const descMap = buildDescMap();
+  const familiaMap = buildFamiliaMap();
+  const groups = {};
+  state.pedidos.forEach((r, idx) => {
+    const key = r.sku + '|' + (r.bodega || r.sucursal);
+    (groups[key] = groups[key] || []).push({...r, _idx: idx});
+  });
+  const orderItems = [];
+  for(const key in groups){
+    const [sku, bodega] = key.split('|');
+    const rows = groups[key].slice().sort((a, b) => {
+      const aHas = !!a.fechaPedido, bHas = !!b.fechaPedido;
+      if(aHas && bHas){
+        const diff = a.fechaPedido.getTime() - b.fechaPedido.getTime();
+        if(diff !== 0) return diff;
+      } else if(aHas !== bHas){
+        return aHas ? -1 : 1; // filas con fecha van primero
+      }
+      const cmpOrden = compareOrden(a.numeroOrden, b.numeroOrden);
+      if(cmpOrden !== 0) return cmpOrden;
+      return a._idx - b._idx;
+    });
+    const stockTotal = stockAgg[key] || 0;
+    const pedidoTotal = pedAgg[key] || 0;
+    const asignadoTotal = Math.min(pedidoTotal, stockTotal);
+    const stockFinal = Math.max(0, stockTotal - asignadoTotal);
+    let stockRestante = stockTotal;
+    for(const r of rows){
+      const asignado = Math.max(0, Math.min(r.cantidad, stockRestante));
+      const faltante = r.cantidad - asignado;
+      stockRestante -= asignado;
+      orderItems.push({
+        sku, sucursal: r.sucursal, bodega,
+        numeroOrden: r.numeroOrden || '',
+        cliente: r.cliente || '',
+        tipoDocumento: r.tipoDocumento || '',
+        numeroDocumento: r.numeroDocumento || '',
+        cantidad: r.cantidad,
+        asignado, faltante,
+        stockRestante,
+        pedidoTotal, asignadoTotal, stockFinal,
+        descripcion: descMap[sku] || '',
+        familia: familiaMap[sku] || '',
+        fechaPedido: r.fechaPedido,
+        fechaCompromiso: r.fechaCompromiso
+      });
+    }
+  }
+  orderItems.sort((a,b) => a.sucursal.localeCompare(b.sucursal) || a.sku.localeCompare(b.sku) ||
+    ((a.fechaPedido&&b.fechaPedido) ? a.fechaPedido - b.fechaPedido : 0) || compareOrden(a.numeroOrden,b.numeroOrden));
+  return orderItems;
+}
+
+function computeTraspasos(){
+  const {items, pedAgg, stockAgg, familiaMap} = computeAll();
+  // surplus pool per sku|sucursal = stock - pedido reservado en esa misma sucursal
+  const surplusPool = {};
+  const allSkuSuc = new Set([...Object.keys(pedAgg), ...Object.keys(stockAgg)]);
+  for(const key of allSkuSuc){
+    const surplus = (stockAgg[key]||0) - (pedAgg[key]||0);
+    if(surplus > 0) surplusPool[key] = surplus;
+  }
+  const sugerencias = [];
+  for(const it of items){
+    if(it.faltante <= 0) continue;
+    let restante = it.faltante;
+    const candidatos = [];
+    // find surplus in other sucursales with same sku
+    const matches = Object.keys(surplusPool)
+      .filter(k => k.startsWith(it.sku + '|') && k !== (it.sku+'|'+it.sucursal))
+      .sort((a,b) => surplusPool[b]-surplusPool[a]);
+    for(const key of matches){
+      if(restante <= 0) break;
+      const [, sucursalOrigen] = key.split('|');
+      const disponible = surplusPool[key];
+      if(disponible <= 0) continue;
+      const mover = Math.min(disponible, restante);
+      candidatos.push({desde: sucursalOrigen, cantidad: mover});
+      surplusPool[key] -= mover;
+      restante -= mover;
+    }
+    if(candidatos.length){
+      sugerencias.push({sku: it.sku, familia: familiaMap[it.sku] || '', sucursalDestino: it.sucursal, faltante: it.faltante, cubierto: it.faltante - restante, candidatos, restanteSinCubrir: restante});
+    }
+  }
+  return sugerencias;
+}
+
+// ---------- rendering ----------
+function fmtDate(iso){
+  if(!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'}) + ' ' + d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+}
+
+function renderSidebarMeta(){
+  const el = document.getElementById('sidebarMeta');
+  const metaHtml = !state.meta ? 'Sin datos cargados' :
+    `Pedidos: ${state.meta.pedidosFile ? fmtDate(state.meta.pedidosUpdatedAt) : '—'}<br>Stock: ${state.meta.stockFile ? fmtDate(state.meta.stockUpdatedAt) : '—'}`;
+  const adminHtml = state.isAdmin
+    ? `<div class="admin-row">🔓 Admin<button id="adminToggleBtn" class="admin-link">salir</button></div>`
+    : `<div class="admin-row"><button id="adminToggleBtn" class="admin-link">🔒 Acceso administrador</button></div>`;
+  el.innerHTML = metaHtml + adminHtml;
+  const adminBtn = document.getElementById('adminToggleBtn');
+  if(adminBtn){
+    adminBtn.addEventListener('click', () => {
+      if(state.isAdmin) adminLogout();
+      else openLoginModal();
+    });
+  }
+}
+
+function openLoginModal(){
+  const box = document.getElementById('promptModalBox');
+  box.innerHTML = `
+    <h3>Acceso administrador</h3>
+    <p>Inicia sesión para importar o reemplazar los datos de la app.</p>
+    <input type="email" id="loginEmail" placeholder="Correo…" autocomplete="username">
+    <input type="password" id="loginPassword" placeholder="Clave…" autocomplete="current-password" style="margin-top:8px;">
+    <div class="prompt-error" id="loginError"></div>
+    <div class="prompt-actions">
+      <button class="btn secondary" id="loginCancel">Cancelar</button>
+      <button class="btn" id="loginOk">Entrar</button>
+    </div>
+  `;
+  document.getElementById('promptModalOverlay').classList.remove('hidden');
+  const emailInput = document.getElementById('loginEmail');
+  emailInput.focus();
+
+  const tryLogin = async () => {
+    const email = emailInput.value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const okBtn = document.getElementById('loginOk');
+    okBtn.disabled = true;
+    okBtn.textContent = 'Entrando…';
+    const {error} = await adminLogin(email, password);
+    if(error){
+      document.getElementById('loginError').textContent = error;
+      okBtn.disabled = false;
+      okBtn.textContent = 'Entrar';
+    } else {
+      closePromptModal();
+      render();
+    }
+  };
+
+  document.getElementById('loginOk').addEventListener('click', tryLogin);
+  document.getElementById('loginCancel').addEventListener('click', closePromptModal);
+  document.getElementById('loginPassword').addEventListener('keydown', e => { if(e.key === 'Enter') tryLogin(); });
+}
+
+
+function renderNav(){
+  const container = document.getElementById('navItems');
+  container.innerHTML = NAV_ITEMS
+    .filter(n => !n.adminOnly || state.isAdmin)
+    .map(n => `<div class="nav-item ${state.view===n.view?'active':''}" data-view="${n.view}"><span class="nav-icon">${n.icon}</span>${n.label}</div>`)
+    .join('');
+  container.querySelectorAll('.nav-item').forEach(el => {
+    el.addEventListener('click', () => {
+      state.view = el.dataset.view;
+      state.searchSku=''; state.filterSucursal=''; state.filterFamilia=''; state.filterEstado=''; state.filterCliente='';
+      render();
+    });
+  });
+}
+
+function renderHeader(totalFaltantes){
+  return `
+  <div class="ticket-header">
+    <div>
+      <div class="th-title">Control de Despacho</div>
+      <div class="th-sub">PEDIDOS PENDIENTES vs STOCK POR SUCURSAL</div>
+    </div>
+    <div class="th-counter ${totalFaltantes===0?'ok':''}">
+      <div class="num">${totalFaltantes}</div>
+      <div class="lbl">SKU/sucursal con faltante</div>
+    </div>
+  </div>`;
+}
+
+function diagnosticoCruce(){
+  if(!state.pedidos.length || !state.stock.length) return '';
+  const sucPedidos = new Set(state.pedidos.map(r => r.sucursal));
+  const sucStock = new Set(state.stock.map(r => r.sucursal));
+  const soloPedidos = [...sucPedidos].filter(s => !sucStock.has(s)).sort();
+  const soloStock = [...sucStock].filter(s => !sucPedidos.has(s)).sort();
+
+  const skuPedidos = new Set(state.pedidos.map(r => r.sku));
+  const skuStock = new Set(state.stock.map(r => r.sku));
+  const skuSoloPedidos = [...skuPedidos].filter(s => !skuStock.has(s));
+
+  if(!soloPedidos.length && !soloStock.length){
+    return `<div class="card" style="margin-top:14px;">
+      <div class="file-status ok" style="margin:0;">✓ Todas las sucursales cruzan correctamente entre Pedidos y Stock (${sucPedidos.size} en común).</div>
+      ${skuSoloPedidos.length ? `<div class="file-status err" style="margin-top:8px;">⚠️ Hay ${skuSoloPedidos.length} SKU en Pedidos que no aparecen en el archivo de Stock (por eso mostrarán 0 de stock disponible). Ejemplos: ${skuSoloPedidos.slice(0,8).join(', ')}${skuSoloPedidos.length>8?'…':''}</div>` : ''}
+    </div>`;
+  }
+  return `<div class="card" style="margin-top:14px;">
+    <div class="file-status err" style="margin:0;">⚠️ Hay sucursales que no cruzan entre los dos archivos — por eso el stock no se está asignando en esas sucursales.</div>
+    ${soloPedidos.length ? `<div style="margin-top:8px;font-size:13px;"><b>Solo en Pedidos</b> (sin stock asociado): ${soloPedidos.map(s=>sucLabel(s)).join(', ')}</div>` : ''}
+    ${soloStock.length ? `<div style="margin-top:6px;font-size:13px;"><b>Solo en Stock</b> (sin pedidos asociados): ${soloStock.map(s=>sucLabel(s)).join(', ')}</div>` : ''}
+    <div style="margin-top:8px;font-size:12.5px;color:var(--muted);">Revisa si en el archivo original esas sucursales están escritas distinto (código vs. nombre, con/sin tilde, mayúsculas) entre Pedidos y Stock.</div>
+  </div>`;
+}
+
+function viewImportar(){
+  const pErr = state.fileErrors.pedidos;
+  const sErr = state.fileErrors.stock;
+  const vErr = state.fileErrors.ventas;
+  const eErr = state.fileErrors.empaquetado;
+  const warningHtml = state.storageWarning
+    ? `<div class="file-status err" style="margin-bottom:14px;padding:10px 12px;background:var(--rust-bg);border-radius:4px;">⚠️ ${state.storageWarning}</div>`
+    : '';
+  return `
+  <h2 class="view-title">Importar datos</h2>
+  <p class="view-desc">Sube los archivos exportados desde el ERP Random. Se guardan y quedan disponibles para todo el equipo hasta la próxima importación.</p>
+  ${warningHtml}
+  <div class="card">
+    <div class="import-grid">
+      <div>
+        <label class="drop" for="fileP">
+          <div class="lbl">📦 Pedidos pendientes</div>
+          <div class="hint">Excel o CSV — click para elegir archivo</div>
+          <input type="file" id="fileP" accept=".xlsx,.xls,.csv">
+        </label>
+        ${state.meta && state.meta.pedidosFile ? `<div class="file-status ok">✓ ${state.meta.pedidosFile} — ${state.pedidos.length} filas · ${fmtDate(state.meta.pedidosUpdatedAt)}</div>` : ''}
+        ${pErr ? `<div class="file-status err">✕ ${pErr}</div>` : ''}
+        <div class="cols-spec">Columnas esperadas:<br><b>SKU</b> · <b>Sucursal</b> · <b>Cantidad Pedida</b> · <b>Descripción</b> / <b>Familia</b> / <b>Fecha Pedido</b> / <b>N° Orden</b> / <b>Entregado</b> / <b>Cliente</b> / <b>TIDO</b> / <b>NUDO</b> / <b>BOSULIDO</b> (bodega de despacho físico) / <b>FEER</b> (fecha compromiso de entrega) <span style="opacity:.7">(opcionales — si hay "Entregado", el Pedido se calcula como Cantidad Pedida − Entregado; si hay "BOSULIDO", el cruce de stock se hace por esa bodega, no por la sucursal de venta)</span></div>
+      </div>
+      <div>
+        <label class="drop" for="fileS">
+          <div class="lbl">🏬 Stock por sucursal</div>
+          <div class="hint">Excel o CSV — click para elegir archivo</div>
+          <input type="file" id="fileS" accept=".xlsx,.xls,.csv">
+        </label>
+        ${state.meta && state.meta.stockFile ? `<div class="file-status ok">✓ ${state.meta.stockFile} — ${state.stock.length} filas · ${fmtDate(state.meta.stockUpdatedAt)}</div>` : ''}
+        ${sErr ? `<div class="file-status err">✕ ${sErr}</div>` : ''}
+        <div class="cols-spec">Columnas esperadas:<br><b>SKU</b> · <b>Sucursal</b> · <b>Stock Disponible</b> · <b>Descripción</b> / <b>Familia</b> / <b>KOBO</b> (bodega física) <span style="opacity:.7">(opcionales — si hay "KOBO", el cruce de stock se hace por esa bodega, no por la sucursal)</span></div>
+      </div>
+      <div>
+        <label class="drop" for="fileVentas">
+          <div class="lbl">📋 Estudio de Stock Óptimo</div>
+          <div class="hint">Excel o CSV — click para elegir archivo</div>
+          <input type="file" id="fileVentas" accept=".xlsx,.xls,.csv">
+        </label>
+        ${state.abastMeta ? `<div class="file-status ok">✓ ${state.abastMeta.fileName} — ${state.abastMeta.filasTotal} filas · ${fmtDate(state.abastMeta.updatedAt)}</div>` : ''}
+        ${vErr ? `<div class="file-status err">✕ ${vErr}</div>` : ''}
+        <div class="cols-spec">Columnas mínimas:<br><b>SKU</b> · <b>Sucursal</b> · <b>Stock de Seguridad</b> · <b>Punto de Reorden</b> <span style="opacity:.7">(opcionales: Categoría, Familia (FMPR), VPD, Lead Time, Stock Objetivo, Descripción)</span></div>
+      </div>
+      <div>
+        <label class="drop" for="fileEmpaquetado">
+          <div class="lbl">📦 Empaquetado (SKU → UNxPAQ)</div>
+          <div class="hint">Excel o CSV — click para elegir archivo</div>
+          <input type="file" id="fileEmpaquetado" accept=".xlsx,.xls,.csv">
+        </label>
+        ${state.empaquetadoMeta ? `<div class="file-status ok">✓ ${state.empaquetadoMeta.fileName} — ${state.empaquetadoMeta.filasTotal} SKU · ${fmtDate(state.empaquetadoMeta.updatedAt)}</div>` : ''}
+        ${eErr ? `<div class="file-status err">✕ ${eErr}</div>` : ''}
+        <div class="cols-spec">Columnas esperadas:<br><b>Código/SKU</b> · <b>UNxPAQ</b> <span style="opacity:.7">(solo se usa para SKU de familia MADI)</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:0;">
+    <button class="btn danger" id="resetBtn" ${(!state.pedidos.length && !state.stock.length) ? 'disabled':''}>Borrar Pedidos y Stock</button>
+    <button class="btn danger" id="resetAbastBtn" ${!state.abastecimiento.length ? 'disabled':''}>Borrar estudio de Abastecimiento</button>
+    <button class="btn danger" id="resetEmpaqBtn" ${!state.empaquetado.length ? 'disabled':''}>Borrar listado de Empaquetado</button>
+  </div>
+  ${diagnosticoCruce()}
+  `;
+}
+
+function viewPendientes(){
+  if(!state.pedidos.length || !state.stock.length){
+    return emptyState('Aún no hay datos suficientes', 'Importa el archivo de pedidos y de stock para ver los pendientes por despachar.');
+  }
+  const orderItems = buildOrderLines();
+  const sucursales = [...new Set(orderItems.map(i=>i.sucursal))].sort();
+  const familias = [...new Set(orderItems.map(i=>i.familia).filter(Boolean))].sort();
+  const clientes = [...new Set(orderItems.map(i=>i.cliente).filter(Boolean))].sort();
+  let filtered = orderItems;
+  if(state.filterSucursal) filtered = filtered.filter(i => i.sucursal === state.filterSucursal);
+  if(state.filterFamilia) filtered = filtered.filter(i => i.familia === state.filterFamilia);
+  if(state.filterEstado === 'cubierto') filtered = filtered.filter(i => i.faltante <= 0);
+  if(state.filterEstado === 'falta') filtered = filtered.filter(i => i.faltante > 0);
+  if(state.filterCliente) filtered = filtered.filter(i => normKey(i.cliente).includes(normKey(state.filterCliente)));
+  if(state.filterDobleSecado) filtered = filtered.filter(i => esDobleSecado(i.descripcion));
+  if(state.searchSku) filtered = filtered.filter(i => normKey(i.sku).includes(normKey(state.searchSku)));
+
+  const bySucursal = {};
+  for(const it of filtered){
+    (bySucursal[it.sucursal] = bySucursal[it.sucursal]||[]).push(it);
+  }
+  const sucursalKeys = Object.keys(bySucursal).sort();
+
+  let groupsHtml = sucursalKeys.map(suc => {
+    const rows = bySucursal[suc];
+    const faltantes = rows.filter(r=>r.faltante>0).length;
+    return `
+    <div class="sucursal-group">
+      <h3>${sucLabel(suc)} <span class="count">${rows.length} líneas de pedido · ${faltantes} con faltante</span></h3>
+      <div class="table-scroll">
+      <table class="tbl-pendientes">
+        <thead><tr><th>N° Orden</th><th>Bodega</th><th>Fecha pedido</th><th>Fecha compromiso</th><th>N° Documento</th><th class="cliente-col">Cliente</th><th>SKU</th><th>Descripción</th><th>Pedido</th><th>Asignado</th><th>Faltante</th></tr></thead>
+        <tbody>
+        ${rows.map(r => {
+          const cubierto = r.faltante <= 0;
+          const hoy = startOfDay(new Date());
+          const vencida = r.fechaCompromiso && !cubierto && startOfDay(r.fechaCompromiso) <= hoy;
+          return `
+          <tr class="${cubierto ? 'row-cubierto':''}">
+            <td class="mono">${r.numeroOrden ? `<span class="orden-link" data-orden="${r.numeroOrden}">${r.numeroOrden}</span>` : '—'}</td>
+            <td>${sucLabel(r.bodega)}</td>
+            <td class="mono">${fmtDateOnly(r.fechaPedido)}</td>
+            <td class="mono ${vencida ? 'fecha-vencida':''}">${fmtDateOnly(r.fechaCompromiso)}</td>
+            <td class="mono">${r.numeroDocumento || '—'}</td>
+            <td class="cliente-col" ${r.cliente ? `title="${escapeAttr(r.cliente)}"` : ''}>${r.cliente || '—'}</td>
+            <td class="mono">${r.sku}</td>
+            <td class="desc-col" ${r.descripcion ? `title="${escapeAttr(r.descripcion)}"` : ''}>${r.descripcion || '—'}</td>
+            <td class="mono">${r.cantidad}</td>
+            <td class="mono ${cubierto ? 'cell-cubierto':''}"><span class="tip" data-tip="Pedido total SKU: ${r.pedidoTotal} · Asignado total: ${r.asignadoTotal} · Stock que quedará: ${r.stockFinal}">${r.asignado}</span></td>
+            <td class="mono ${cubierto ? 'cell-cubierto':''}">${r.faltante > 0 ? r.faltante : '—'}</td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+      </div>
+    </div>`;
+  }).join('');
+
+  if(!sucursalKeys.length) groupsHtml = emptyState('Sin resultados', 'No hay filas que coincidan con el filtro aplicado.');
+
+  return `
+  <h2 class="view-title">Pendientes por despachar</h2>
+  <p class="view-desc">Por sucursal y línea de pedido: el stock disponible se asigna primero a los pedidos más antiguos (y, entre pedidos de la misma fecha, al número de orden más bajo).</p>
+  <div class="toolbar">
+    <input type="text" id="searchSku" placeholder="Buscar SKU…" value="${state.searchSku}">
+    <select id="filterSucursal">
+      <option value="">Todas las sucursales</option>
+      ${sucursales.map(s => `<option value="${s}" ${state.filterSucursal===s?'selected':''}>${sucLabel(s)}</option>`).join('')}
+    </select>
+    <select id="filterFamilia">
+      <option value="">Todas las familias</option>
+      ${familias.map(f => `<option value="${f}" ${state.filterFamilia===f?'selected':''}>${f}</option>`).join('')}
+    </select>
+    <select id="filterEstado">
+      <option value="">Todos los estados</option>
+      <option value="falta" ${state.filterEstado==='falta'?'selected':''}>Falta despachar</option>
+      <option value="cubierto" ${state.filterEstado==='cubierto'?'selected':''}>Cubierto</option>
+    </select>
+    <input type="text" id="filterCliente" list="clienteOptions" placeholder="Buscar cliente…" value="${escapeAttr(state.filterCliente)}">
+    <datalist id="clienteOptions">
+      ${clientes.map(c => `<option value="${escapeAttr(c)}">`).join('')}
+    </datalist>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
+      <input type="checkbox" id="filterDobleSecado" ${state.filterDobleSecado?'checked':''}> Solo doble secado (MCA/CCA SECO)
+    </label>
+  </div>
+  ${groupsHtml}
+  `;
+}
+
+function viewSku(){
+  if(!state.pedidos.length && !state.stock.length){
+    return emptyState('Aún no hay datos', 'Importa al menos el archivo de stock para explorar por SKU.');
+  }
+  const {stockAgg, pedAgg, familiaMap} = computeAll();
+  const skus = [...new Set(state.stock.map(r=>r.sku))].sort();
+  const familias = [...new Set(skus.map(s => familiaMap[s]).filter(Boolean))].sort();
+  let list = skus;
+  if(state.filterFamilia) list = list.filter(s => familiaMap[s] === state.filterFamilia);
+  if(state.searchSku) list = list.filter(s => normKey(s).includes(normKey(state.searchSku)));
+
+  const maxShow = 60;
+  const shown = list.slice(0, maxShow);
+
+  const rowsHtml = shown.map(sku => {
+    const sucursales = [...new Set(state.stock.filter(r=>r.sku===sku).map(r=>r.sucursal))].sort();
+    const maxStock = Math.max(1, ...sucursales.map(s => stockAgg[sku+'|'+s]||0));
+    const detailRows = sucursales.map(suc => {
+      const key = sku+'|'+suc;
+      const stock = stockAgg[key]||0;
+      const pedido = pedAgg[key]||0;
+      const pct = Math.round((stock/maxStock)*100);
+      return `
+        <tr>
+          <td>${sucLabel(suc)}</td>
+          <td class="mono">${stock}</td>
+          <td class="mono">${pedido || '—'}</td>
+          <td><div class="barwrap"><div class="bar-track"><div class="bar-fill ${stock < pedido ? 'low':''}" style="width:${pct}%"></div></div></div></td>
+        </tr>`;
+    }).join('');
+    return `
+    <div class="card">
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:14.5px;margin:0 0 10px 0;" class="mono">${sku}</h3>
+      <table>
+        <thead><tr><th>Sucursal</th><th>Stock</th><th>Pedido</th><th>Comparativo</th></tr></thead>
+        <tbody>${detailRows}</tbody>
+      </table>
+    </div>`;
+  }).join('');
+
+  return `
+  <h2 class="view-title">Stock por SKU</h2>
+  <p class="view-desc">Compara cuánto stock hay de un SKU en cada sucursal.</p>
+  <div class="toolbar">
+    <input type="text" id="searchSku" placeholder="Buscar SKU…" value="${state.searchSku}">
+    <select id="filterFamilia">
+      <option value="">Todas las familias</option>
+      ${familias.map(f => `<option value="${f}" ${state.filterFamilia===f?'selected':''}>${f}</option>`).join('')}
+    </select>
+  </div>
+  ${list.length ? rowsHtml : emptyState('Sin resultados', 'No hay SKU que coincidan con la búsqueda.')}
+  ${list.length > maxShow ? `<p style="color:var(--muted);font-size:12px;">Mostrando ${maxShow} de ${list.length} SKU. Usa el buscador para acotar.</p>` : ''}
+  `;
+}
+
+function dateKey(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+// Agrupa las líneas de pedido por día de fecha compromiso de entrega (FEER),
+// quedándose con una entrada por N° de Orden (marcando "falta" si alguna de sus
+// líneas ese día todavía no está cubierta por stock).
+function buildCalendarioMap(){
+  const orderItems = buildOrderLines();
+  const map = {};
+  for(const it of orderItems){
+    if(!it.fechaCompromiso || !it.numeroOrden) continue;
+    const key = dateKey(it.fechaCompromiso);
+    if(!map[key]) map[key] = {};
+    const existing = map[key][it.numeroOrden];
+    if(!existing){
+      map[key][it.numeroOrden] = { numeroOrden: it.numeroOrden, cliente: it.cliente, sucursal: it.sucursal, faltante: it.faltante > 0 };
+    } else if(it.faltante > 0){
+      existing.faltante = true;
+    }
+  }
+  const out = {};
+  for(const k in map){
+    out[k] = Object.values(map[k]).sort((a,b) => compareOrden(a.numeroOrden, b.numeroOrden));
+  }
+  return out;
+}
+
+function viewCalendario(){
+  if(!state.pedidos.length || !state.stock.length){
+    return emptyState('Aún no hay datos suficientes', 'Importa pedidos y stock para ver el calendario de despacho.');
+  }
+  const calMap = buildCalendarioMap();
+  const today = startOfDay(new Date());
+  const rangeStart = new Date(today.getTime()); rangeStart.setDate(rangeStart.getDate() - 7);
+  const rangeEnd = new Date(today.getTime()); rangeEnd.setDate(rangeEnd.getDate() + 14);
+  // se completan semanas enteras (Dom-Sáb) para que el grillado se vea parejo
+  const gridStart = new Date(rangeStart.getTime()); gridStart.setDate(gridStart.getDate() - gridStart.getDay());
+  const gridEnd = new Date(rangeEnd.getTime()); gridEnd.setDate(gridEnd.getDate() + (6 - gridEnd.getDay()));
+
+  const days = [];
+  let cursor = new Date(gridStart.getTime());
+  while(cursor <= gridEnd){
+    days.push(new Date(cursor.getTime()));
+    cursor.setDate(cursor.getDate() + 1);
+  }
+
+  const dayLabels = ['DOM.','LUN.','MAR.','MIÉ.','JUE.','VIE.','SÁB.'];
+  const todayKey = dateKey(today);
+
+  const cellsHtml = days.map(d => {
+    const key = dateKey(d);
+    const inRange = d >= rangeStart && d <= rangeEnd;
+    const isToday = key === todayKey;
+    const ordenes = calMap[key] || [];
+    const chips = ordenes.map(o => `<span class="cal-order-chip ${o.faltante?'falta':'ok'}" data-orden="${escapeAttr(o.numeroOrden)}" title="${escapeAttr(o.cliente||'')}${o.cliente?' · ':''}${escapeAttr(sucLabel(o.sucursal)||'')}">${o.numeroOrden}</span>`).join('');
+    return `
+      <div class="cal-cell ${inRange?'':'out-range'} ${isToday?'today':''}">
+        <div class="cal-daynum">${d.getDate()}</div>
+        <div class="cal-orders">${chips}</div>
+      </div>`;
+  }).join('');
+
+  return `
+  <h2 class="view-title">Calendario de despacho</h2>
+  <p class="view-desc">N° de Orden según su fecha compromiso de entrega (FEER) — semana anterior y dos semanas siguientes a hoy.</p>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="cal-grid cal-header">
+      ${dayLabels.map(l => `<div class="cal-headcell">${l}</div>`).join('')}
+    </div>
+    <div class="cal-grid">
+      ${cellsHtml}
+    </div>
+  </div>
+  `;
+}
+
+function viewTraspasos(){
+  if(!state.pedidos.length || !state.stock.length){
+    return emptyState('Aún no hay datos suficientes', 'Importa pedidos y stock para ver sugerencias de traspaso entre sucursales.');
+  }
+  let sugerencias = computeTraspasos();
+  const familias = [...new Set(sugerencias.map(s=>s.familia).filter(Boolean))].sort();
+  if(state.filterFamilia) sugerencias = sugerencias.filter(s => s.familia === state.filterFamilia);
+  if(state.searchSku) sugerencias = sugerencias.filter(s => normKey(s.sku).includes(normKey(state.searchSku)));
+
+  if(!sugerencias.length){
+    return `
+    <h2 class="view-title">Sugerencias de traspaso</h2>
+    <p class="view-desc">Traspasos posibles entre sucursales para cubrir pedidos con faltante.</p>
+    ${emptyState('No hay traspasos que sugerir', 'O no hay faltantes pendientes, o no hay excedente de stock en otras sucursales para cubrirlos.')}
+    `;
+  }
+
+  const rows = sugerencias.map(s => `
+    <tr>
+      <td class="mono">${s.sku}</td>
+      <td>${sucLabel(s.sucursalDestino)}</td>
+      <td class="mono">${s.faltante}</td>
+      <td>${s.candidatos.map(c => `<span class="tag traspaso">${c.cantidad} desde ${sucLabel(c.desde)}</span>`).join(' ')}</td>
+      <td>${s.restanteSinCubrir > 0 ? `<span class="tag falta">${s.restanteSinCubrir} sin cubrir</span>` : '<span class="tag ok">Cubierto</span>'}</td>
+    </tr>`).join('');
+
+  return `
+  <h2 class="view-title">Sugerencias de traspaso</h2>
+  <p class="view-desc">Para cada faltante, sucursales con excedente del mismo SKU que podrían cubrirlo.</p>
+  <div class="toolbar">
+    <input type="text" id="searchSku" placeholder="Buscar SKU…" value="${state.searchSku}">
+    <select id="filterFamilia">
+      <option value="">Todas las familias</option>
+      ${familias.map(f => `<option value="${f}" ${state.filterFamilia===f?'selected':''}>${f}</option>`).join('')}
+    </select>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>SKU</th><th>Sucursal destino</th><th>Faltante</th><th>Traspaso sugerido</th><th>Estado</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>
+  `;
+}
+
+function emptyState(title, sub){
+  return `<div class="empty-state"><div class="big">${title}</div><div>${sub}</div></div>`;
+}
+
+// ---------- vista: Abastecimiento (stock de seguridad / min-max / rotación) ----------
+function viewAbastecimiento(){
+  const warningHtml = state.storageWarning
+    ? `<div class="file-status err" style="margin-bottom:14px;padding:10px 12px;background:var(--rust-bg);border-radius:4px;">⚠️ ${state.storageWarning}</div>`
+    : '';
+
+  if(!state.abastecimiento.length){
+    return `
+    <h2 class="view-title">Abastecimiento</h2>
+    <p class="view-desc">Aún no hay un estudio de Stock Óptimo cargado.</p>
+    ${warningHtml}
+    ${emptyState('Sin datos suficientes', 'Ve a "Importar datos" y sube el archivo de Estudio de Stock Óptimo para ver las alertas de reposición.')}
+    `;
+  }
+
+  const items = computeAbastecimiento();
+  let filtered = items;
+  if(state.filterSucursalAbast) filtered = filtered.filter(i => i.sucursal === state.filterSucursalAbast);
+  if(state.filterPrioridadAbast.length) filtered = filtered.filter(i => state.filterPrioridadAbast.includes(i.prioridad));
+  if(state.filterFamiliaAbast) filtered = filtered.filter(i => i.familia === state.filterFamiliaAbast);
+  if(state.soloReponerAbast) filtered = filtered.filter(i => i.necesitaReponer);
+  if(state.searchSku) filtered = filtered.filter(i => normKey(i.sku).includes(normKey(state.searchSku)));
+
+  const sucursales = [...new Set(items.map(i=>i.sucursal))].sort();
+  const prioridadesPresentes = [...new Set(items.map(i=>i.prioridad).filter(Boolean))].sort();
+  const familiasPresentes = [...new Set(items.map(i=>i.familia).filter(Boolean))].sort();
+  const totalReponer = items.filter(i=>i.necesitaReponer).length;
+  const totalReponerPrioritario = items.filter(i=>i.necesitaReponer && (i.prioridad==='A'||i.prioridad==='B')).length;
+  const sinEmpaqueCount = items.filter(i=>i.sinEmpaque).length;
+  const gaps = abastecimientoGaps();
+
+  const bySucursal = {};
+  for(const i of filtered){
+    (bySucursal[i.sucursal] = bySucursal[i.sucursal]||[]).push(i);
+  }
+  const sucursalKeys = Object.keys(bySucursal).sort();
+
+  const fmtSaldoPqts = i => {
+    if(i.familia !== 'MADI') return '—';
+    if(i.sinEmpaque) return '<span title="Falta el tamaño de paquete de este SKU en el archivo de Empaquetado">⚠️ sin dato</span>';
+    return `${i.saldoPaquetes} PQT`;
+  };
+
+  const groupsHtml = sucursalKeys.map(suc => {
+    const rows = bySucursal[suc];
+    const reponerEnGrupo = rows.filter(r=>r.necesitaReponer).length;
+    const rowsHtml = rows.map(i => `
+      <tr class="${i.necesitaReponer ? 'row-falta':''}">
+        <td class="mono">${i.sku}</td>
+        <td>${i.descripcion||''}</td>
+        <td>${i.familia||'—'}</td>
+        <td>${i.prioridad ? `<span class="tag prio-${i.prioridad}">${i.prioridad}</span>` : '—'}</td>
+        <td class="mono">${i.stockObjetivo ?? '—'}</td>
+        <td class="mono">${i.stockActual}</td>
+        <td class="mono">${i.saldoPiezas}</td>
+        <td class="mono">${fmtSaldoPqts(i)}</td>
+        <td>${i.necesitaReponer ? '<span class="tag falta">Reponer</span>' : '<span class="tag ok">Ok</span>'}</td>
+      </tr>`).join('');
+    return `
+    <div class="sucursal-group">
+      <h3>${sucLabel(suc)} <span class="count">${rows.length} SKU · ${reponerEnGrupo} con reposición pendiente</span></h3>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>SKU</th><th>Producto</th><th>Familia</th><th>Prioridad</th><th>Objetivo</th><th>Stock actual</th><th>Saldo</th><th>Saldo (PQTS)</th><th>Estado</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      </div>
+    </div>`;
+  }).join('') || emptyState('Sin resultados', 'Ningún SKU coincide con los filtros aplicados.');
+
+  const gapsHtml = (gaps.sucursalesFaltantes.length || gaps.combosFaltantes > 0) ? `
+    <div class="file-status err" style="margin-bottom:14px;">
+      ⚠️ Este estudio no cubre todo lo que tienes cargado en Pedidos/Stock:
+      ${gaps.sucursalesFaltantes.length ? ` sucursales sin estudio: ${gaps.sucursalesFaltantes.map(sucLabel).join(', ')}.` : ''}
+      ${gaps.combosFaltantes ? ` ${gaps.combosFaltantes} combinación(es) SKU×sucursal sin dato de reposición.` : ''}
+    </div>` : '';
+
+  const empaqWarningHtml = (!state.empaquetado.length)
+    ? `<div class="file-status err" style="margin-bottom:14px;">⚠️ No has cargado el archivo de Empaquetado — los SKU de familia MADI no podrán convertirse a paquetes hasta que lo subas.</div>`
+    : sinEmpaqueCount > 0
+      ? `<div class="file-status err" style="margin-bottom:14px;">⚠️ ${sinEmpaqueCount} SKU MADI con saldo pendiente no tienen tamaño de paquete en el archivo de Empaquetado cargado — revísalos.</div>`
+      : '';
+
+  return `
+  <h2 class="view-title">Abastecimiento</h2>
+  <p class="view-desc">Alertas de reposición según tu estudio de Stock Óptimo, comparadas en vivo contra el stock actual cargado en esta app. La columna "Saldo" muestra el déficit en unidades; "Saldo (PQTS)" lo convierte a paquetes completos (redondeado hacia arriba) para SKU de familia MADI, según el archivo de Empaquetado.</p>
+  ${warningHtml}
+  ${gapsHtml}
+  ${empaqWarningHtml}
+
+  <div class="cards-row">
+    <div class="stat-card"><div class="num">${totalReponer}</div><div class="lbl">SKU necesitan reposición</div></div>
+    <div class="stat-card ${totalReponerPrioritario?'warn':''}"><div class="num">${totalReponerPrioritario}</div><div class="lbl">De alta prioridad (A/B)</div></div>
+    <div class="stat-card"><div class="num">${items.length}</div><div class="lbl">Combinaciones SKU × sucursal en el estudio</div></div>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="searchSku" placeholder="Buscar SKU…" value="${state.searchSku}">
+    <select id="filterSucursalAbast">
+      <option value="">Todas las sucursales</option>
+      ${sucursales.map(s => `<option value="${s}" ${state.filterSucursalAbast===s?'selected':''}>${sucLabel(s)}</option>`).join('')}
+    </select>
+    <select id="filterFamiliaAbast">
+      <option value="">Toda familia</option>
+      ${familiasPresentes.map(f => `<option value="${f}" ${state.filterFamiliaAbast===f?'selected':''}>${f}</option>`).join('')}
+    </select>
+    <div class="prio-filter-group">
+      <span style="font-size:12.5px;color:var(--muted);margin-right:2px;">Prioridad:</span>
+      ${prioridadesPresentes.map(p => `
+        <label class="prio-check">
+          <input type="checkbox" class="filterPrioridadCheck" value="${p}" ${state.filterPrioridadAbast.includes(p)?'checked':''}>
+          <span class="tag prio-${p}">${p}</span>
+        </label>`).join('')}
+    </div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
+      <input type="checkbox" id="soloReponerAbast" ${state.soloReponerAbast?'checked':''}> Solo mostrar "Reponer"
+    </label>
+  </div>
+
+  ${groupsHtml}
+
+  <div class="card" style="margin-top:14px;">
+    <div style="font-size:12.5px;color:var(--muted);">Estudio: ${state.abastMeta.fileName} · cargado ${fmtDate(state.abastMeta.updatedAt)} · ${state.abastMeta.filasTotal} filas.</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">
+      ${state.abastMeta.columnaFamiliaDetectada
+        ? `Columna Familia detectada: "${state.abastMeta.columnaFamiliaDetectada}" (${state.abastMeta.filasConFamilia} de ${state.abastMeta.filasTotal} filas con dato).`
+        : `⚠️ No se detectó ninguna columna de Familia en este archivo. Encabezados encontrados: ${(state.abastMeta.headersDelArchivo||[]).join(', ')}`}
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">
+      ${state.empaquetadoMeta ? `Empaquetado: ${state.empaquetadoMeta.fileName} · cargado ${fmtDate(state.empaquetadoMeta.updatedAt)} · ${state.empaquetadoMeta.filasTotal} SKU con tamaño de paquete.` : 'Empaquetado: sin cargar.'}
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-top:8px;">Para reemplazar cualquiera de estos archivos, ve a "Importar datos".</div>
+  </div>
+  `;
+}
+
+// ---------- modal detalle de orden ----------
+function openOrdenModal(numeroOrden){
+  const rows = state.pedidos.filter(r => (r.numeroOrden||'') === numeroOrden);
+  if(!rows.length) return;
+  const descMap = buildDescMap();
+  const totalPedida = rows.reduce((s,r)=> s + (r.cantidadPedida!=null ? r.cantidadPedida : r.cantidad), 0);
+  const totalEntregado = rows.reduce((s,r)=> s + (r.entregado||0), 0);
+  const totalPendiente = rows.reduce((s,r)=> s + r.cantidad, 0);
+  const sucursales = [...new Set(rows.map(r=>sucLabel(r.sucursal)))].join(', ');
+  const fecha = rows.find(r=>r.fechaPedido) ? fmtDateOnly(rows.find(r=>r.fechaPedido).fechaPedido) : '—';
+  const cliente = (rows.find(r=>r.cliente) || {}).cliente || '';
+
+  const bodyRows = rows.map(r => `
+    <tr>
+      <td class="mono">${r.sku}</td>
+      <td>${r.descripcion || descMap[r.sku] || '—'}</td>
+      <td>${sucLabel(r.sucursal)}</td>
+      <td>${sucLabel(r.bodega)}</td>
+      <td class="mono">${r.cantidadPedida != null ? r.cantidadPedida : r.cantidad}</td>
+      <td class="mono">${r.entregado || 0}</td>
+      <td class="mono">${r.cantidad}</td>
+    </tr>`).join('');
+
+  document.getElementById('ordenModalBox').innerHTML = `
+    <button class="modal-close" id="ordenModalClose">✕ cerrar</button>
+    <h3>Orden N° ${numeroOrden}</h3>
+    <div class="modal-cliente">Cliente: <b>${cliente || '—'}</b></div>
+    <div class="modal-sub">${rows.length} SKU · Sucursal ${sucursales} · Fecha pedido ${fecha}</div>
+    <table>
+      <thead><tr><th>SKU</th><th>Descripción</th><th>Sucursal</th><th>Bodega</th><th>Cant. Pedida</th><th>Entregado</th><th>Pendiente</th></tr></thead>
+      <tbody>${bodyRows}</tbody>
+    </table>
+    <div class="modal-total">Totales orden — Pedida: <b>${totalPedida}</b> · Entregado: <b>${totalEntregado}</b> · Pendiente: <b>${totalPendiente}</b></div>
+  `;
+  document.getElementById('ordenModalOverlay').classList.remove('hidden');
+  document.getElementById('ordenModalClose').addEventListener('click', closeOrdenModal);
+}
+
+function closeOrdenModal(){
+  document.getElementById('ordenModalOverlay').classList.add('hidden');
+}
+
+// ---------- modal de confirmación (reemplaza confirm() nativo, bloqueado en el sandbox del artifact) ----------
+function closePromptModal(){
+  document.getElementById('promptModalOverlay').classList.add('hidden');
+}
+
+function askConfirm(message, onConfirm){
+  const box = document.getElementById('promptModalBox');
+  box.innerHTML = `
+    <h3>Confirmar</h3>
+    <p>${message}</p>
+    <div class="prompt-actions">
+      <button class="btn secondary" id="cfCancel">Cancelar</button>
+      <button class="btn danger" id="cfOk">Sí, borrar</button>
+    </div>
+  `;
+  document.getElementById('promptModalOverlay').classList.remove('hidden');
+  document.getElementById('cfOk').addEventListener('click', () => { closePromptModal(); onConfirm(); });
+  document.getElementById('cfCancel').addEventListener('click', closePromptModal);
+}
+
+document.getElementById('promptModalOverlay').addEventListener('click', (e) => {
+  if(e.target.id === 'promptModalOverlay') closePromptModal();
+});
+
+document.getElementById('ordenModalOverlay').addEventListener('click', (e) => {
+  if(e.target.id === 'ordenModalOverlay') closeOrdenModal();
+});
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape') closeOrdenModal();
+});
+
+function render(){
+  if(state.view === 'importar' && !state.isAdmin) state.view = 'pendientes';
+  renderNav();
+  renderSidebarMeta();
+
+  const {items} = state.pedidos.length && state.stock.length ? computeAll() : {items:[]};
+  const totalFaltantes = items.filter(i=>i.faltante>0).length;
+
+  let body = '';
+  if(state.view === 'importar' && state.isAdmin) body = viewImportar();
+  else if(state.view === 'pendientes') body = viewPendientes();
+  else if(state.view === 'sku') body = viewSku();
+  else if(state.view === 'traspasos') body = viewTraspasos();
+  else if(state.view === 'calendario') body = viewCalendario();
+  else if(state.view === 'abastecimiento') body = viewAbastecimiento();
+
+  document.getElementById('main').innerHTML = renderHeader(totalFaltantes) + body;
+
+  // rebind events
+  const fileP = document.getElementById('fileP');
+  const fileS = document.getElementById('fileS');
+  if(fileP) fileP.addEventListener('change', e => handleFile('pedidos', e.target.files[0]));
+  if(fileS) fileS.addEventListener('change', e => handleFile('stock', e.target.files[0]));
+  const resetBtn = document.getElementById('resetBtn');
+  if(resetBtn) resetBtn.addEventListener('click', () => {
+    askConfirm('¿Borrar todos los datos cargados? Esta acción no se puede deshacer.', resetData);
+  });
+  const searchInput = document.getElementById('searchSku');
+  if(searchInput){
+    searchInput.addEventListener('input', e => {
+      state.searchSku = e.target.value;
+      const cursorPos = e.target.selectionStart;
+      render();
+      const newInput = document.getElementById('searchSku');
+      if(newInput){ newInput.focus(); newInput.setSelectionRange(cursorPos, cursorPos); }
+    });
+  }
+  const filterSel = document.getElementById('filterSucursal');
+  if(filterSel) filterSel.addEventListener('change', e => { state.filterSucursal = e.target.value; render(); });
+  const filterFam = document.getElementById('filterFamilia');
+  if(filterFam) filterFam.addEventListener('change', e => { state.filterFamilia = e.target.value; render(); });
+  const filterEst = document.getElementById('filterEstado');
+  if(filterEst) filterEst.addEventListener('change', e => { state.filterEstado = e.target.value; render(); });
+  const filterCli = document.getElementById('filterCliente');
+  if(filterCli){
+    filterCli.addEventListener('input', e => {
+      state.filterCliente = e.target.value;
+      const cursorPos = e.target.selectionStart;
+      render();
+      const newInput = document.getElementById('filterCliente');
+      if(newInput){ newInput.focus(); newInput.setSelectionRange(cursorPos, cursorPos); }
+    });
+  }
+  const filterDobleSec = document.getElementById('filterDobleSecado');
+  if(filterDobleSec) filterDobleSec.addEventListener('change', e => { state.filterDobleSecado = e.target.checked; render(); });
+  document.querySelectorAll('.orden-link').forEach(el => {
+    el.addEventListener('click', () => openOrdenModal(el.dataset.orden));
+  });
+  document.querySelectorAll('.cal-order-chip').forEach(el => {
+    el.addEventListener('click', () => openOrdenModal(el.dataset.orden));
+  });
+  const fileVentas = document.getElementById('fileVentas');
+  if(fileVentas) fileVentas.addEventListener('change', e => handleStockOptimoFile(e.target.files[0]));
+  const resetAbastBtn = document.getElementById('resetAbastBtn');
+  if(resetAbastBtn) resetAbastBtn.addEventListener('click', () => {
+    askConfirm('¿Borrar el estudio de abastecimiento cargado? Esta acción no se puede deshacer.', resetAbastecimiento);
+  });
+  const filterSucAbast = document.getElementById('filterSucursalAbast');
+  if(filterSucAbast) filterSucAbast.addEventListener('change', e => { state.filterSucursalAbast = e.target.value; render(); });
+  const filterFamAbast = document.getElementById('filterFamiliaAbast');
+  if(filterFamAbast) filterFamAbast.addEventListener('change', e => { state.filterFamiliaAbast = e.target.value; render(); });
+  document.querySelectorAll('.filterPrioridadCheck').forEach(el => {
+    el.addEventListener('change', () => {
+      state.filterPrioridadAbast = [...document.querySelectorAll('.filterPrioridadCheck:checked')].map(c => c.value);
+      render();
+    });
+  });
+  const soloReponer = document.getElementById('soloReponerAbast');
+  if(soloReponer) soloReponer.addEventListener('change', e => { state.soloReponerAbast = e.target.checked; render(); });
+  const fileEmpaquetado = document.getElementById('fileEmpaquetado');
+  if(fileEmpaquetado) fileEmpaquetado.addEventListener('change', e => handleEmpaquetadoFile(e.target.files[0]));
+  const resetEmpaqBtn = document.getElementById('resetEmpaqBtn');
+  if(resetEmpaqBtn) resetEmpaqBtn.addEventListener('click', () => {
+    askConfirm('¿Borrar el listado de empaquetado cargado? Los SKU de familia MADI dejarán de convertirse a paquetes.', resetEmpaquetado);
+  });
+}
+
+// ---------- init ----------
+async function init(){
+  if(STORAGE_AVAILABLE){
+    const {data:{session}} = await supabaseClient.auth.getSession();
+    state.isAdmin = !!session;
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      state.isAdmin = !!session;
+      if(!state.isAdmin && state.view === 'importar') state.view = 'pendientes';
+      render();
+    });
+  }
+  const [pedidos, stock, meta, abastecimiento, abastMeta, empaquetado, empaquetadoMeta] = await Promise.all([
+    storageGet(STORE.pedidos),
+    storageGet(STORE.stock),
+    storageGet(STORE.meta),
+    storageGet(STORE.abastecimiento),
+    storageGet(STORE.abastMeta),
+    storageGet(STORE.empaquetado),
+    storageGet(STORE.empaquetadoMeta)
+  ]);
+  state.pedidos = (pedidos || []).map(r => ({...r, fechaPedido: r.fechaPedido ? new Date(r.fechaPedido) : null}));
+  state.stock = stock || [];
+  state.meta = meta || null;
+  state.abastecimiento = abastecimiento || [];
+  state.abastMeta = abastMeta || null;
+  state.empaquetado = empaquetado || [];
+  state.empaquetadoMeta = empaquetadoMeta || null;
+  state.loading = false;
+  if(!STORAGE_AVAILABLE){
+    state.storageWarning = 'Falta configurar la base de datos: reemplaza SUPABASE_URL y SUPABASE_ANON_KEY en el código con los datos de tu proyecto Supabase.';
+  }
+  render();
+}
+renderNav();
+renderSidebarMeta();
+init();
+</script>
+</body>
+</html>
