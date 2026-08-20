@@ -484,11 +484,14 @@ function addBusinessDays(date, days){
 
 function fmtDateOnly(d){
   if(!d) return '—';
-  return d.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const dt = d instanceof Date ? d : new Date(d);
+  if(isNaN(dt.getTime())) return '—';
+  return dt.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'});
 }
 
 function startOfDay(d){
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const dt = d instanceof Date ? d : new Date(d);
+  return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
 }
 
 function currentWeekBounds(){
@@ -1321,7 +1324,8 @@ function viewSku(){
 }
 
 function dateKey(d){
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const dt = d instanceof Date ? d : new Date(d);
+  return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
 }
 
 // Agrupa las líneas de pedido por día de fecha compromiso de entrega (FEER),
@@ -1762,7 +1766,10 @@ async function init(){
     storageGet(STORE.empaquetado),
     storageGet(STORE.empaquetadoMeta)
   ]);
-  state.pedidos = (pedidos || []).map(r => ({...r, fechaPedido: r.fechaPedido ? new Date(r.fechaPedido) : null}));
+  state.pedidos = (pedidos || []).map(r => ({...r,
+    fechaPedido: r.fechaPedido ? new Date(r.fechaPedido) : null,
+    fechaCompromiso: r.fechaCompromiso ? new Date(r.fechaCompromiso) : null
+  }));
   state.stock = stock || [];
   state.meta = meta || null;
   state.abastecimiento = abastecimiento || [];
