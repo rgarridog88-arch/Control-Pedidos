@@ -252,6 +252,25 @@
   .prompt-box input[type=password],.prompt-box input[type=email]{width:100%;margin-bottom:6px;}
   .prompt-error{color:var(--rust);font-size:12px;margin:4px 0 10px 0;min-height:14px;}
   .prompt-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;}
+
+  .print-title{margin-bottom:14px;}
+  .print-title h2{font-family:'Space Grotesk',sans-serif;font-size:20px;margin:0 0 4px 0;}
+  .print-title .print-meta{font-size:12px;color:var(--muted);}
+
+  @media print{
+    .sidebar, .no-print, .th-counter{display:none !important;}
+    .layout{display:block !important;}
+    .main{max-width:none !important;padding:0 !important;}
+    .ticket-header{border:none !important;padding:0 0 10px 0 !important;}
+    .print-title{display:block !important;}
+    .view-title{display:none !important;}
+    .sucursal-group{page-break-inside:avoid;margin-bottom:18px;}
+    .tbl-pendientes{font-size:10px;}
+    .tbl-pendientes tr.row-cubierto td{color:#000 !important;font-weight:400 !important;}
+    .tbl-pendientes td.cell-cubierto{font-weight:600 !important;}
+    .tbl-pendientes td.fecha-vencida{background:none !important;color:#000 !important;font-weight:700 !important;text-decoration:underline;}
+    a, .orden-link{color:#000 !important;text-decoration:none !important;}
+  }
 </style>
 </head>
 <body>
@@ -1178,14 +1197,36 @@ function viewImportar(){
   `;
 }
 
-function viewPendientes(){
-  if(!state.pedidos.length || !state.stock.length){
-    return emptyState('Aún no hay datos suficientes', 'Importa el archivo de pedidos y de stock para ver los pendientes por despachar.');
-  }
+function printPendientes(){
+  window.print();
+}
+
+function exportPendientesExcel(){
   const orderItems = buildOrderLines();
-  const sucursales = [...new Set(orderItems.map(i=>i.sucursal))].sort();
-  const familias = [...new Set(orderItems.map(i=>i.familia).filter(Boolean))].sort();
-  const clientes = [...new Set(orderItems.map(i=>i.cliente).filter(Boolean))].sort();
+  const filtered = getFilteredPendientes(orderItems);
+  const rows = filtered.map(r => ({
+    'N° Orden': r.numeroOrden || '',
+    'Bodega': sucLabel(r.bodega),
+    'Fecha pedido': r.fechaPedido ? fmtDateOnly(r.fechaPedido) : '',
+    'Fecha compromiso': r.fechaCompromiso ? fmtDateOnly(r.fechaCompromiso) : '',
+    'N° Documento': r.numeroDocumento || '',
+    'Cliente': r.cliente || '',
+    'SKU': r.sku,
+    'Descripción': r.descripcion || '',
+    'Pedido': r.cantidad,
+    'Asignado': r.asignado,
+    'Faltante': r.faltante > 0 ? r.faltante : 0,
+    'Estado': r.faltante > 0 ? 'Falta despachar' : 'Cubierto'
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [{wch:10},{wch:14},{wch:12},{wch:14},{wch:14},{wch:22},{wch:14},{wch:40},{wch:9},{wch:9},{wch:9},{wch:16}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Pendientes');
+  const fecha = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `pendientes_despacho_${fecha}.xlsx`);
+}
+
+function getFilteredPendientes(orderItems){
   let filtered = orderItems;
   if(state.filterSucursal) filtered = filtered.filter(i => i.sucursal === state.filterSucursal);
   if(state.filterFamilia) filtered = filtered.filter(i => i.familia === state.filterFamilia);
@@ -1194,6 +1235,18 @@ function viewPendientes(){
   if(state.filterCliente) filtered = filtered.filter(i => normKey(i.cliente).includes(normKey(state.filterCliente)));
   if(state.filterDobleSecado) filtered = filtered.filter(i => esDobleSecado(i.descripcion));
   if(state.searchSku) filtered = filtered.filter(i => normKey(i.sku).includes(normKey(state.searchSku)));
+  return filtered;
+}
+
+function viewPendientes(){
+  if(!state.pedidos.length || !state.stock.length){
+    return emptyState('Aún no hay datos suficientes', 'Importa el archivo de pedidos y de stock para ver los pendientes por despachar.');
+  }
+  const orderItems = buildOrderLines();
+  const sucursales = [...new Set(orderItems.map(i=>i.sucursal))].sort();
+  const familias = [...new Set(orderItems.map(i=>i.familia).filter(Boolean))].sort();
+  const clientes = [...new Set(orderItems.map(i=>i.cliente).filter(Boolean))].sort();
+  const filtered = getFilteredPendientes(orderItems);
 
   const bySucursal = {};
   for(const it of filtered){
@@ -1253,8 +1306,8 @@ function viewPendientes(){
 
   return `
   <h2 class="view-title">Pendientes por despachar</h2>
-  <p class="view-desc">Por sucursal y línea de pedido: el stock disponible se asigna primero a los pedidos más antiguos (y, entre pedidos de la misma fecha, al número de orden más bajo).</p>
-  <div class="toolbar">
+  <p class="view-desc no-print">Por sucursal y línea de pedido: el stock disponible se asigna primero a los pedidos más antiguos (y, entre pedidos de la misma fecha, al número de orden más bajo).</p>
+  <div class="toolbar no-print">
     <input type="text" id="searchSku" placeholder="Buscar SKU…" value="${state.searchSku}">
     <select id="filterSucursal">
       <option value="">Todas las sucursales</option>
@@ -1276,6 +1329,15 @@ function viewPendientes(){
     <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
       <input type="checkbox" id="filterDobleSecado" ${state.filterDobleSecado?'checked':''}> Solo doble secado (MCA/CCA SECO)
     </label>
+  </div>
+  <div class="toolbar no-print">
+    <button class="btn secondary" id="printPendientesBtn">🖨️ Imprimir</button>
+    <button class="btn secondary" id="exportPendientesBtn">📊 Exportar a Excel</button>
+    <span style="font-size:12px;color:var(--muted);">Ambos usan exactamente lo que ves filtrado arriba (${filtered.length} de ${orderItems.length} líneas).</span>
+  </div>
+  <div class="print-title" style="display:none;">
+    <h2>Pendientes por despachar</h2>
+    <div class="print-meta">Generado ${fmtDate(new Date().toISOString())}${state.filterDobleSecado ? ' · Solo doble secado (MCA/CCA SECO)' : ''}${state.filterSucursal ? ' · Sucursal: '+sucLabel(state.filterSucursal) : ''}${state.filterFamilia ? ' · Familia: '+state.filterFamilia : ''}${state.filterEstado ? ' · Estado: '+(state.filterEstado==='falta'?'Falta despachar':'Cubierto') : ''}</div>
   </div>
   ${groupsHtml}
   `;
@@ -1727,6 +1789,10 @@ function render(){
   }
   const filterDobleSec = document.getElementById('filterDobleSecado');
   if(filterDobleSec) filterDobleSec.addEventListener('change', e => { state.filterDobleSecado = e.target.checked; render(); });
+  const printBtn = document.getElementById('printPendientesBtn');
+  if(printBtn) printBtn.addEventListener('click', printPendientes);
+  const exportBtn = document.getElementById('exportPendientesBtn');
+  if(exportBtn) exportBtn.addEventListener('click', exportPendientesExcel);
   document.querySelectorAll('.orden-link').forEach(el => {
     el.addEventListener('click', () => openOrdenModal(el.dataset.orden));
   });
