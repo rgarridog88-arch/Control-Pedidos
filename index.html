@@ -967,7 +967,7 @@ function buildOrderLines(){
         asignado, faltante,
         stockRestante,
         pedidoTotal, asignadoTotal, stockFinal,
-        descripcion: descMap[sku] || '',
+        descripcion: r.descripcion || descMap[sku] || '',
         familia: familiaMap[sku] || '',
         fechaPedido: r.fechaPedido,
         fechaCompromiso: r.fechaCompromiso
