@@ -62,6 +62,15 @@
   .nav-item:hover{background:rgba(255,255,255,0.05);}
   .nav-item.active{background:rgba(255,255,255,0.08);color:#fff;border-left-color:var(--amber);}
   .nav-icon{width:16px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--amber);}
+  /* grupo desplegable "Control Interno" */
+  .nav-chev{margin-left:auto;font-size:10px;color:#8B909B;transition:transform .15s;}
+  .nav-group.open .nav-chev{transform:rotate(90deg);}
+  .nav-parent.has-active{color:#fff;}
+  .nav-parent.has-active .nav-icon{color:#fff;}
+  .nav-sub{display:none;background:rgba(0,0,0,0.16);}
+  .nav-group.open .nav-sub{display:block;}
+  .nav-child{padding:9px 20px 9px 36px;font-size:13px;}
+  .nav-child .nav-icon{color:#8B909B;}
   .sidebar-foot{margin-top:auto;padding:14px 20px 0 20px;border-top:1px solid rgba(255,255,255,0.12);font-size:11px;color:#8B909B;font-family:'IBM Plex Mono',monospace;line-height:1.6;}
   .admin-row{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .admin-link{background:none;border:none;padding:0;cursor:pointer;color:#8B909B;font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-decoration:underline;text-decoration-style:dotted;}
@@ -160,23 +169,6 @@
 
   .orden-link{color:var(--teal);text-decoration:underline;text-decoration-style:dotted;cursor:pointer;font-weight:600;}
   .orden-link:hover{color:var(--amber);}
-
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);}
-  .cal-header{background:var(--ink);}
-  .cal-headcell{color:#fff;font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;padding:8px 10px;border-right:1px solid rgba(255,255,255,.12);}
-  .cal-headcell:last-child{border-right:none;}
-  .cal-cell{min-height:104px;padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff;}
-  .cal-cell:nth-child(7n){border-right:none;}
-  .cal-cell.out-range{background:#F5F4EE;}
-  .cal-cell.out-range .cal-daynum{color:#C7C4B8;}
-  .cal-cell.today{background:var(--amber-bg);}
-  .cal-daynum{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px;}
-  .cal-cell.today .cal-daynum{color:var(--amber);}
-  .cal-orders{display:flex;flex-direction:column;gap:3px;}
-  .cal-order-chip{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 5px;border-radius:3px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .cal-order-chip.falta{background:var(--rust-bg);color:var(--rust);}
-  .cal-order-chip.ok{background:var(--teal-bg);color:var(--teal);}
-  .cal-order-chip:hover{opacity:.75;}
 
   .tip{position:relative;cursor:help;border-bottom:1px dotted var(--muted);}
   .tip:hover::after{
@@ -299,6 +291,69 @@
   .toast.err{background:var(--rust);}
   .toast button{background:none;border:1px solid rgba(255,255,255,.65);color:#fff;border-radius:3px;padding:5px 11px;cursor:pointer;font-size:12px;font-family:inherit;}
 
+
+  /* ---------- Estados, pestañas ---------- */
+  .pseg.espera{background:#E3EBF7;color:#3A5A8C;}
+  .tabs{display:flex;gap:6px;margin:0 0 14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+  .tab{background:none;border:none;border-bottom:3px solid transparent;padding:9px 14px;cursor:pointer;font:600 13px 'IBM Plex Sans',sans-serif;color:var(--muted);margin-bottom:-1px;}
+  .tab:hover{color:var(--ink);}
+  .tab.active{color:var(--ink);border-bottom-color:var(--amber);}
+  .tab-n{display:inline-block;min-width:20px;padding:1px 6px;margin-left:4px;border-radius:10px;background:#ECEDF0;font:600 11px 'IBM Plex Mono',monospace;color:#555B66;text-align:center;}
+  .tab.active .tab-n{background:var(--amber-bg);color:#8A5200;}
+  .est-sel{max-width:150px;font-size:12px;padding:4px 6px;display:block;margin-bottom:4px;}
+  .inline-lbl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);}
+  .note-line{font-size:12px;color:var(--muted);margin:-6px 0 14px 0;}
+
+  /* ---------- Línea de tiempo logística (detalle de orden) ---------- */
+  .trk-toggle{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;background:none;border:none;padding:2px 0;cursor:pointer;font:inherit;text-align:left;}
+  .trk-hint{font:600 10.5px 'IBM Plex Mono',monospace;color:var(--teal);text-decoration:underline dotted;white-space:nowrap;}
+  .trk-hint::after{content:' ▾';}
+  .trk-toggle[aria-expanded=true] .trk-hint{color:var(--amber);}
+  .trk-toggle[aria-expanded=true] .trk-hint::after{content:' ▴';}
+  tr.trk-row:hover td{background:#FBFAF6;}
+  tr.trk-row > td{padding:0;background:#FBFAF6;border-bottom:1px solid var(--line);}
+  .trk{--rc:#E8B33A;--rcfg:#1A2333;padding:14px 16px 16px 16px;font-family:'IBM Plex Sans',sans-serif;position:sticky;left:0;box-sizing:border-box;width:var(--trkw,auto);max-width:100%;}
+  .trk-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--rc);color:var(--rcfg);border-radius:6px;padding:9px 14px;
+    background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.10) 0 10px,rgba(255,255,255,0) 10px 20px);box-shadow:0 1px 0 rgba(0,0,0,.08);}
+  .trk-route{display:inline-flex;align-items:center;gap:8px;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase;}
+  .trk-route svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .trk-sku{font:500 11.5px 'IBM Plex Mono',monospace;opacity:.85;}
+  .trk-est{margin-left:auto;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.94);color:#1A2333;}
+  .trk-est.e-EN_PROCESO,.trk-est.e-TERMINADO{color:#00724A;}
+  .trk-est.e-ESPERANDO_MP{color:#3A5A8C;}
+  .trk-est.e-PAUSADO{color:var(--rust);}
+  .trk-track{list-style:none;margin:6px 0 0 0;padding:0;display:flex;}
+  .trk-node{flex:1 1 0;min-width:0;position:relative;text-align:center;padding:26px 4px 0 4px;}
+  .trk-node::after{content:'';position:absolute;top:43px;left:50%;width:100%;height:5px;border-radius:3px;z-index:0;
+    background:linear-gradient(90deg,var(--teal) var(--fill,0%),#E3E0D5 var(--fill,0%));}
+  .trk-node:last-child::after{display:none;}
+  .trk-node.to-next::after{background:repeating-linear-gradient(90deg,var(--amber) 0 8px,rgba(0,0,0,0) 8px 14px);}
+  .trk-dot{position:relative;z-index:1;width:40px;height:40px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #CFCBBE;color:#A3A6AE;}
+  .trk-dot svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .trk-node.done .trk-dot{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .trk-node.active .trk-dot{background:var(--amber-bg);border-color:var(--amber);color:#8A5200;box-shadow:0 0 0 4px rgba(217,142,63,.18);}
+  .trk-node.part .trk-dot{border-color:var(--teal);color:var(--teal);}
+  .trk-node.next .trk-dot{border-style:dashed;border-color:var(--amber);color:var(--amber);}
+  .trk.hold .trk-node.active .trk-dot{background:#E3EBF7;border-color:#6C86B8;color:#3A5A8C;box-shadow:0 0 0 4px rgba(108,134,184,.18);}
+  .trk-truck{position:absolute;left:50%;top:0;transform:translateX(-50%);width:26px;height:24px;color:#8A5200;}
+  .trk-truck svg{width:26px;height:24px;stroke:currentColor;fill:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .trk.hold .trk-truck{color:#3A5A8C;}
+  @media (prefers-reduced-motion:no-preference){
+    .trk-truck{animation:trk-bob 2.4s ease-in-out infinite;}
+    @keyframes trk-bob{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-2px);}}
+  }
+  .trk-name{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;margin-top:9px;}
+  .trk-area{font-size:11px;color:var(--muted);}
+  .trk-qty{font:700 15px 'Space Grotesk',sans-serif;margin-top:5px;}
+  .trk-qty small{font:400 11px 'IBM Plex Mono',monospace;color:var(--muted);}
+  .trk-bar{height:4px;background:#E3E0D5;border-radius:2px;margin:4px auto 0 auto;width:72%;overflow:hidden;}
+  .trk-bar i{display:block;height:100%;background:var(--teal);}
+  .trk-when{font:400 10.5px 'IBM Plex Mono',monospace;color:var(--muted);margin-top:5px;line-height:1.35;}
+  .trk-node.next .trk-name,.trk-node.todo .trk-name{color:#7C808A;}
+  .trk-foot{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);font:400 11.5px 'IBM Plex Mono',monospace;color:var(--muted);}
+  .trk-foot b{color:var(--ink);}
+  .trk-warn{color:var(--rust);font-weight:600;}
+
   @media print{
     .sidebar, .no-print, .th-counter{display:none !important;}
     .layout{display:block !important;}
@@ -336,6 +391,25 @@
     .modal-overlay{padding:16px 8px;}
     .pcard-actions .btn{flex:1 1 140px;}
     .pcard-actions select{flex:1 1 140px;}
+    /* grupo "Control Interno" en la barra superior */
+    .nav-group{display:flex;flex:0 0 auto;align-items:stretch;}
+    .nav-group .nav-sub{display:none;}
+    .nav-group.open .nav-sub{display:flex;background:rgba(255,255,255,0.07);}
+    .nav-child{padding:10px 14px;}
+    .nav-child .nav-icon{display:none;}
+    .nav-chev{margin-left:2px;}
+    .nav-parent.has-active{border-bottom-color:var(--amber);}
+    /* línea de tiempo vertical */
+    .trk{padding:12px 10px 14px 10px;}
+    .trk-track{flex-direction:column;margin-top:12px;}
+    .trk-node{display:grid;grid-template-columns:40px 1fr;column-gap:12px;text-align:left;padding:0 0 18px 0;}
+    .trk-node:last-child{padding-bottom:0;}
+    .trk-node::after{top:40px;bottom:0;left:17px;width:5px;height:auto;background:linear-gradient(180deg,var(--teal) var(--fill,0%),#E3E0D5 var(--fill,0%));}
+    .trk-node.to-next::after{background:repeating-linear-gradient(180deg,var(--amber) 0 8px,rgba(0,0,0,0) 8px 14px);}
+    .trk-dot{margin:0;}
+    .trk-name{margin-top:2px;}
+    .trk-bar{margin:4px 0 0 0;width:150px;}
+    .trk-truck{left:auto;right:4px;top:4px;transform:none;animation:none;}
   }
 </style>
 </head>
@@ -372,16 +446,18 @@ const STORE = {
 
 
 const NAV_ITEMS = [
-  {view:'importar',   icon:'01', label:'Importar datos', adminOnly:true},
-  {view:'pendientes', icon:'02', label:'Pendientes por despachar'},
-  {view:'sku',        icon:'03', label:'Stock por SKU'},
-  {view:'traspasos',  icon:'04', label:'Sugerencias de traspaso'},
-  {view:'calendario', icon:'05', label:'Calendario de despacho'},
-  {view:'abastecimiento', icon:'06', label:'Abastecimiento'},
-  {view:'produccion', icon:'07', label:'Producción'},
-  {view:'miarea',     icon:'08', label:'Mi área'},
-  {view:'triage',     icon:'09', label:'Clasificar pedidos'}
+  {view:'importar',       icon:'01', label:'Importar datos', adminOnly:true},
+  {view:'pendientes',     icon:'02', label:'Pendientes por despachar'},
+  {view:'sku',            icon:'03', label:'Stock por SKU'},
+  {view:'abastecimiento', icon:'04', label:'Abastecimiento'},
+  {group:'interno',       icon:'05', label:'Control Interno', children:[
+    {view:'produccion', label:'Producción'},
+    {view:'miarea',     label:'Mi área'},
+    {view:'triage',     label:'Clasificar pedidos'}
+  ]}
 ];
+// Lista plana de pantallas (incluye las que están dentro del grupo desplegable).
+const NAV_FLAT = NAV_ITEMS.flatMap(n => n.children ? n.children : [n]);
 
 let state = {
   view: 'pendientes',
@@ -407,7 +483,9 @@ let state = {
   filterFamiliaAbast: '',
   soloReponerAbast: false,
   // ---- producción ----
-  rol: null,              // 'admin' | 'aserradero' | 'secado' | 'impregnacion' | null (sin sesión)
+  roles: [],              // ['admin'] o una o más áreas (aserradero, remanufactura, secado, impregnacion, postes). [] = sin sesión
+  prodV2: false,          // true cuando la base ya tiene la versión 2 de supabase-produccion.sql
+  navOpen: (function(){ try{ return localStorage.getItem('navOpen') === '1'; }catch(e){ return false; } })(),
   userEmail: null,
   prodReady: false,       // false hasta ejecutar supabase-produccion.sql
   prodLoadedOnce: false,
@@ -418,7 +496,12 @@ let state = {
   areaSel: '',
   triageFilter: 'produccion',
   triageSel: new Set(),
-  triageRutas: {}
+  triageRutas: {},
+  triageTab: 'nuevas',            // 'nuevas' | 'plan'
+  triageEstados: {},              // estado inicial elegido línea a línea
+  triageEstadoIni: 'ESPERANDO MP',// estado inicial por defecto al clasificar
+  planSel: new Set(),
+  planFilter: ''
 };
 
 // ---------- configuración de Supabase ----------
@@ -460,7 +543,7 @@ async function adminLogin(email, password){
   const {error} = await supabaseClient.auth.signInWithPassword({email, password});
   if(error) return {error: error.message === 'Invalid login credentials' ? 'Correo o clave incorrectos.' : error.message};
   await refreshRol();
-  if(!state.rol){
+  if(!state.roles.length){
     await supabaseClient.auth.signOut();
     state.isAdmin = false;
     return {error: 'Tu usuario existe pero aún no tiene un rol asignado. Pídele al administrador que lo habilite.'};
@@ -470,35 +553,59 @@ async function adminLogin(email, password){
 }
 async function adminLogout(){
   if(STORAGE_AVAILABLE) await supabaseClient.auth.signOut();
-  state.isAdmin = false; state.rol = null; state.userEmail = null;
+  state.isAdmin = false; state.roles = []; state.userEmail = null;
   render();
 }
-// Lee el rol del usuario con sesión (administrador o jefe de área).
-// Si el SQL de producción aún no se ejecutó (la función no existe), se mantiene el comportamiento anterior:
-// cualquier sesión se trata como administrador.
+// Lee los roles del usuario con sesión (administrador y/o una o más áreas).
+// Compatibilidad: con la versión 1 del SQL de producción (un solo rol) se usa prod_mi_rol; si el SQL de producción
+// aún no se ejecutó (la función no existe), se mantiene el comportamiento anterior: cualquier sesión es administrador.
+const RPC_FALTA = /PGRST202|42883|could not find the function|does not exist|schema cache/i;
 async function refreshRol(){
-  state.rol = null; state.userEmail = null; state.isAdmin = false;
+  state.roles = []; state.userEmail = null; state.isAdmin = false; state.prodV2 = false;
   if(!STORAGE_AVAILABLE) return;
   let session = null;
   try{ const r = await supabaseClient.auth.getSession(); session = r && r.data && r.data.session; }catch(e){}
   if(!session) return;
   state.userEmail = session.user && session.user.email;
+  const msg = er => ((er && er.message) || '') + ' ' + ((er && er.code) || '');
   try{
-    const {data, error} = await supabaseClient.rpc('prod_mi_rol');
-    if(error){
-      const msg = (error.message || '') + ' ' + (error.code || '');
-      state.rol = /PGRST202|42883|could not find the function|does not exist|schema cache/i.test(msg) ? 'admin' : null;
-    } else {
-      state.rol = data || null;
+    const r2 = await supabaseClient.rpc('prod_mis_roles');
+    if(!r2.error){
+      state.roles = (Array.isArray(r2.data) ? r2.data : (r2.data ? [r2.data] : [])).filter(Boolean);
+      state.prodV2 = true;
+    } else if(RPC_FALTA.test(msg(r2.error))){
+      const r1 = await supabaseClient.rpc('prod_mi_rol');
+      if(!r1.error) state.roles = r1.data ? [r1.data] : [];
+      else if(RPC_FALTA.test(msg(r1.error))) state.roles = ['admin'];
     }
-  }catch(e){ state.rol = null; }
-  state.isAdmin = state.rol === 'admin';
+  }catch(e){ state.roles = []; }
+  state.isAdmin = state.roles.includes('admin');
 }
+function rolesShort(){ return state.roles.map(r => (AREAS[r] || {}).short || r).join(' · '); }
 
 // ---------- normalization ----------
 function normKey(s){
   return (s||'').toString().trim().toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+// Corrige textos con la codificación dañada ("IVÃN" en vez de "IVÁN"): ocurre cuando el sistema de origen exporta UTF-8
+// leído como Windows-1252. Si el texto está bien, se devuelve igual.
+const CP1252_BYTE = {'€':0x80,'‚':0x82,'ƒ':0x83,'„':0x84,'…':0x85,'†':0x86,'‡':0x87,'ˆ':0x88,'‰':0x89,'Š':0x8A,'‹':0x8B,'Œ':0x8C,'Ž':0x8E,
+  '‘':0x91,'’':0x92,'“':0x93,'”':0x94,'•':0x95,'–':0x96,'—':0x97,'˜':0x98,'™':0x99,'š':0x9A,'›':0x9B,'œ':0x9C,'ž':0x9E,'Ÿ':0x9F};
+function fixEnc(v){
+  if(v == null || v === '') return v;
+  const s = v.toString();
+  if(!/[ÃÂ]/.test(s)) return s;
+  try{
+    const bytes = [];
+    for(const ch of s){
+      const c = ch.codePointAt(0);
+      if(c < 256) bytes.push(c);
+      else if(CP1252_BYTE[ch] !== undefined) bytes.push(CP1252_BYTE[ch]);
+      else return s;
+    }
+    return new TextDecoder('utf-8', {fatal: true}).decode(new Uint8Array(bytes));
+  }catch(e){ return s; }
 }
 function escapeAttr(s){
   return (s||'').toString().replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -672,30 +779,56 @@ const RUTAS = {
   rollizo_cal:  {label:'Rollizo calibrado',                    etapas:['CALIBRADO','SECO','IMPREGNADO', ETAPA_LISTO]}
 };
 // Qué área cierra cada etapa (debe coincidir con la tabla prod_etapa_rol del SQL).
+// Aserradero y Remanufactura son procesos distintos (la madera se aserra, pasa a secado y recién después se elabora);
+// Postes y polines también se cierra aparte de Impregnación. Cada área cierra en su propia fecha.
 const ETAPA_AREA = {
-  'ASERRADO':'aserradero', 'ELAB/CEPI':'aserradero',
+  'ASERRADO':'aserradero',
+  'ELAB/CEPI':'remanufactura',
   'SECO':'secado',
-  'IMPREGNADO':'impregnacion', 'DESCORTEZADO':'impregnacion', 'MAQUILLADO':'impregnacion', 'CALIBRADO':'impregnacion',
+  'IMPREGNADO':'impregnacion',
+  'DESCORTEZADO':'postes', 'MAQUILLADO':'postes', 'CALIBRADO':'postes',
   'LISTO PARA DESPACHAR':'admin'
 };
 const AREAS = {
-  aserradero:   {label:'Aserradero y Remanufactura',       short:'Aserradero'},
-  secado:       {label:'Secado',                           short:'Secado'},
-  impregnacion: {label:'Impregnación, postes y polines',   short:'Impregnación'},
-  admin:        {label:'Supply Chain · Listo para despachar', short:'Admin'}
+  aserradero:    {label:'Aserradero',                        short:'Aserradero'},
+  remanufactura: {label:'Remanufactura',                     short:'Remanufactura'},
+  secado:        {label:'Secado',                            short:'Secado'},
+  impregnacion:  {label:'Impregnación',                      short:'Impregnación'},
+  postes:        {label:'Postes y polines',                  short:'Postes y polines'},
+  admin:         {label:'Supply Chain · Listo para despachar', short:'Administrador'}
 };
-const ESTADOS_PROD = {'ESPERANDO MP':'Esperando MP', 'PROGRAMADO PRD':'Programado', 'EN PROCESO':'En proceso', 'PAUSADO':'Pausado'};
+// Estado del pedido (hoja ETAPAS del archivo de flujos). TERMINADO lo pone el sistema solo cuando todo quedó listo.
+// Un pedido solo aparece en "Mi área" de cada jefe cuando está EN PROCESO.
+const ESTADOS = {'ESPERANDO MP':'Esperando MP', 'EN PROCESO':'En proceso', 'PAUSADO':'Pausado', 'TERMINADO':'Terminado'};
+const ESTADOS_ASIGNABLES = ['ESPERANDO MP', 'EN PROCESO', 'PAUSADO'];
 const ETAPA_LABEL = {
-  'ASERRADO':'Aserrado', 'SECO':'Seco', 'IMPREGNADO':'Impregnado', 'ELAB/CEPI':'Elab./Cepillado',
+  'ASERRADO':'Aserrado', 'SECO':'Secado', 'IMPREGNADO':'Impregnación', 'ELAB/CEPI':'Elab./Cepillado',
   'DESCORTEZADO':'Descortezado', 'MAQUILLADO':'Maquillado', 'CALIBRADO':'Calibrado', 'LISTO PARA DESPACHAR':'Listo para despachar'
 };
 const ETAPA_ORDEN = ['DESCORTEZADO','CALIBRADO','ASERRADO','MAQUILLADO','SECO','ELAB/CEPI','IMPREGNADO','LISTO PARA DESPACHAR'];
+// Colores del encabezado de la línea de tiempo según el tipo de producto.
+const RUTA_THEME = {
+  bruto_verde:  {bg:'#2E7D6B', fg:'#FFFFFF'},
+  bruto_imp:    {bg:'#E8B33A', fg:'#1A2333'},
+  bruto_imp_ds: {bg:'#E8B33A', fg:'#1A2333'},
+  elab_blanco:  {bg:'#D8CDB4', fg:'#1A2333'},
+  elab_imp:     {bg:'#A85F14', fg:'#FFFFFF'},
+  elab_imp_ds:  {bg:'#A85F14', fg:'#FFFFFF'},
+  poste:        {bg:'#3C4A66', fg:'#FFFFFF'},
+  rollizo_agr:  {bg:'#5B7F3A', fg:'#FFFFFF'},
+  rollizo_cal:  {bg:'#2F6F8F', fg:'#FFFFFF'},
+  stock:        {bg:'#71757E', fg:'#FFFFFF'}
+};
+const ETAPA_ICON = {
+  'ASERRADO':'log', 'SECO':'flame', 'IMPREGNADO':'drop', 'ELAB/CEPI':'layers',
+  'DESCORTEZADO':'pole', 'MAQUILLADO':'pole', 'CALIBRADO':'pole', 'LISTO PARA DESPACHAR':'box'
+};
 
 // Sugiere la ruta de un SKU a partir de su código, descripción y familia.
 //  · Doble secado: la descripción trae "MCA SECO" o "CCA SECO". Sus SKU tienen prefijos propios
 //    (BC, CC, EC, EM, CM…), por eso se evalúa ANTES que los prefijos BI/CI/EI.
 //  · BI = bruto impregnado · CI/EI/TI = elaborado impregnado (cepillado y elaborado comparten etapa ELAB/CEPI)
-//  · BB = bruto verde · EB/CB/TS = elaborado blanco seco · RC = rollizo calibrado · RI = rollizo agrícola
+//  · BB y TS = bruto verde (TS se queda en Madera Bruto Verde) · EB/CB = elaborado blanco seco · RC = rollizo calibrado · RI = rollizo agrícola
 //  · PI de familia PONO = postes eléctricos
 // Devuelve {tipo:'ruta', ruta} · {tipo:'reventa'} (familia FERT, no se produce) · {tipo:'manual'} (hay que elegirla).
 function clasificarRuta(sku, descripcion, familia){
@@ -708,8 +841,8 @@ function clasificarRuta(sku, descripcion, familia){
   switch(s.slice(0, 2)){
     case 'BI': return {tipo:'ruta', ruta:'bruto_imp'};
     case 'CI': case 'EI': case 'TI': return {tipo:'ruta', ruta:'elab_imp'};
-    case 'BB': return {tipo:'ruta', ruta:'bruto_verde'};
-    case 'EB': case 'CB': case 'TS': return {tipo:'ruta', ruta:'elab_blanco'};
+    case 'BB': case 'TS': return {tipo:'ruta', ruta:'bruto_verde'};
+    case 'EB': case 'CB': return {tipo:'ruta', ruta:'elab_blanco'};
     case 'RC': return {tipo:'ruta', ruta:'rollizo_cal'};
     case 'RI': return {tipo:'ruta', ruta:'rollizo_agr'};
     case 'PI': return f === 'PONO' ? {tipo:'ruta', ruta:'poste'} : {tipo:'manual'};
@@ -791,12 +924,12 @@ function parseSheetRows(rows, qtyAliases, bodegaAliases){
     const cantidadPedida = parseNumberLoose(r[qtyH]);
     const entregado = entregadoH ? parseNumberLoose(r[entregadoH]) : 0;
     const cantidad = Math.max(0, cantidadPedida - entregado);
-    const descripcion = descH ? (r[descH]||'').toString().trim() : '';
+    const descripcion = descH ? fixEnc((r[descH]||'').toString().trim()) : '';
     const familia = famH ? (r[famH]||'').toString().trim() : '';
     const fechaPedido = fechaH ? parseFechaLoose(r[fechaH]) : null;
     const fechaCompromiso = fechaCompH ? parseFechaLoose(r[fechaCompH]) : null;
     const numeroOrden = ordenH ? (r[ordenH]||'').toString().trim() : '';
-    const cliente = clienteH ? (r[clienteH]||'').toString().trim() : '';
+    const cliente = clienteH ? fixEnc((r[clienteH]||'').toString().trim()) : '';
     const tipoDocumento = tipoDocH ? (r[tipoDocH]||'').toString().trim() : '';
     const numeroDocumento = numDocH ? (r[numDocH]||'').toString().trim() : '';
     if(!sku || !sucursal) continue;
@@ -1169,41 +1302,6 @@ function buildOrderLines(){
   return orderItems;
 }
 
-function computeTraspasos(){
-  const {items, pedAgg, stockAgg, familiaMap} = computeAll();
-  // surplus pool per sku|sucursal = stock - pedido reservado en esa misma sucursal
-  const surplusPool = {};
-  const allSkuSuc = new Set([...Object.keys(pedAgg), ...Object.keys(stockAgg)]);
-  for(const key of allSkuSuc){
-    const surplus = (stockAgg[key]||0) - (pedAgg[key]||0);
-    if(surplus > 0) surplusPool[key] = surplus;
-  }
-  const sugerencias = [];
-  for(const it of items){
-    if(it.faltante <= 0) continue;
-    let restante = it.faltante;
-    const candidatos = [];
-    // find surplus in other sucursales with same sku
-    const matches = Object.keys(surplusPool)
-      .filter(k => k.startsWith(it.sku + '|') && k !== (it.sku+'|'+it.sucursal))
-      .sort((a,b) => surplusPool[b]-surplusPool[a]);
-    for(const key of matches){
-      if(restante <= 0) break;
-      const [, sucursalOrigen] = key.split('|');
-      const disponible = surplusPool[key];
-      if(disponible <= 0) continue;
-      const mover = Math.min(disponible, restante);
-      candidatos.push({desde: sucursalOrigen, cantidad: mover});
-      surplusPool[key] -= mover;
-      restante -= mover;
-    }
-    if(candidatos.length){
-      sugerencias.push({sku: it.sku, familia: familiaMap[it.sku] || '', sucursalDestino: it.sucursal, faltante: it.faltante, cubierto: it.faltante - restante, candidatos, restanteSinCubrir: restante});
-    }
-  }
-  return sugerencias;
-}
-
 // ---------- rendering ----------
 function fmtDate(iso){
   if(!iso) return '—';
@@ -1215,14 +1313,14 @@ function renderSidebarMeta(){
   const el = document.getElementById('sidebarMeta');
   const metaHtml = !state.meta ? 'Sin datos cargados' :
     `Pedidos: ${state.meta.pedidosFile ? fmtDate(state.meta.pedidosUpdatedAt) : '—'}<br>Stock: ${state.meta.stockFile ? fmtDate(state.meta.stockUpdatedAt) : '—'}`;
-  const adminHtml = state.rol
-    ? `<div class="admin-row">🔓 ${escapeAttr((AREAS[state.rol] || {}).short || state.rol)}<button id="adminToggleBtn" class="admin-link">salir</button></div>`
+  const adminHtml = state.roles.length
+    ? `<div class="admin-row">🔓 ${escapeAttr(rolesShort())}<button id="adminToggleBtn" class="admin-link">salir</button></div>`
     : `<div class="admin-row"><button id="adminToggleBtn" class="admin-link">🔒 Iniciar sesión</button></div>`;
   el.innerHTML = metaHtml + adminHtml;
   const adminBtn = document.getElementById('adminToggleBtn');
   if(adminBtn){
     adminBtn.addEventListener('click', () => {
-      if(state.rol) adminLogout();
+      if(state.roles.length) adminLogout();
       else openLoginModal();
     });
   }
@@ -1272,23 +1370,38 @@ function navVisible(n){
   switch(n.view){
     case 'importar':   return state.isAdmin;
     case 'produccion': return state.prodReady || state.isAdmin;
-    case 'miarea':     return state.prodReady && !!state.rol;
+    case 'miarea':     return state.prodReady && state.roles.length > 0;
     case 'triage':     return state.prodReady && state.isAdmin;
     default:           return true;
   }
 }
+function navSelectView(v){
+  state.view = v;
+  state.searchSku=''; state.filterSucursal=''; state.filterFamilia=''; state.filterEstado=''; state.filterCliente=''; state.filterProd=''; state.filterEtapa='';
+  render();
+}
 function renderNav(){
   const container = document.getElementById('navItems');
-  container.innerHTML = NAV_ITEMS
-    .filter(navVisible)
-    .map(n => `<div class="nav-item ${state.view===n.view?'active':''}" data-view="${n.view}"><span class="nav-icon">${n.icon}</span>${n.label}</div>`)
-    .join('');
-  container.querySelectorAll('.nav-item').forEach(el => {
-    el.addEventListener('click', () => {
-      state.view = el.dataset.view;
-      state.searchSku=''; state.filterSucursal=''; state.filterFamilia=''; state.filterEstado=''; state.filterCliente=''; state.filterProd=''; state.filterEtapa='';
-      render();
-    });
+  const item = (n, cls) => `<div class="nav-item ${cls || ''} ${state.view === n.view ? 'active' : ''}" data-view="${n.view}"><span class="nav-icon">${n.icon || '·'}</span>${n.label}</div>`;
+  container.innerHTML = NAV_ITEMS.map(n => {
+    if(!n.children) return navVisible(n) ? item(n) : '';
+    const kids = n.children.filter(navVisible);
+    if(!kids.length) return '';
+    const hasActive = kids.some(k => k.view === state.view);
+    return `<div class="nav-group ${state.navOpen ? 'open' : ''}">
+      <div class="nav-item nav-parent ${hasActive ? 'has-active' : ''}" data-group="${n.group}" role="button" tabindex="0" aria-expanded="${state.navOpen}"><span class="nav-icon">${n.icon}</span>${n.label}<span class="nav-chev" aria-hidden="true">▸</span></div>
+      <div class="nav-sub">${kids.map(k => item(k, 'nav-child')).join('')}</div>
+    </div>`;
+  }).join('');
+  container.querySelectorAll('.nav-item[data-view]').forEach(el => el.addEventListener('click', () => navSelectView(el.dataset.view)));
+  container.querySelectorAll('.nav-parent').forEach(el => {
+    const toggle = () => {
+      state.navOpen = !state.navOpen;
+      try{ localStorage.setItem('navOpen', state.navOpen ? '1' : '0'); }catch(e){}
+      renderNav();
+    };
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); } });
   });
 }
 
@@ -1535,6 +1648,7 @@ function viewPendientes(){
     ${state.prodReady ? `<select id="filterProd">
       <option value="">Producción: todas</option>
       <option value="plan" ${state.filterProd==='plan'?'selected':''}>Sin clasificar</option>
+      <option value="espera" ${state.filterProd==='espera'?'selected':''}>En planificación (esperando MP)</option>
       <option value="prod" ${state.filterProd==='prod'?'selected':''}>En producción</option>
       <option value="listo" ${state.filterProd==='listo'?'selected':''}>Listo para despachar</option>
     </select>` : ''}
@@ -1546,7 +1660,7 @@ function viewPendientes(){
   </div>
   <div class="print-title" style="display:none;">
     <h2>Pendientes por despachar</h2>
-    <div class="print-meta">Generado ${fmtDate(new Date().toISOString())}${state.filterDobleSecado ? ' · Solo doble secado (MCA/CCA SECO)' : ''}${state.filterSucursal ? ' · Sucursal: '+sucLabel(state.filterSucursal) : ''}${state.filterFamilia ? ' · Familia: '+state.filterFamilia : ''}${state.filterEstado ? ' · Estado: '+(state.filterEstado==='falta'?'Falta despachar':'Cubierto') : ''}${state.filterProd ? ' · Producción: '+({plan:'Sin clasificar',prod:'En producción',listo:'Listo para despachar'}[state.filterProd]||'') : ''}</div>
+    <div class="print-meta">Generado ${fmtDate(new Date().toISOString())}${state.filterDobleSecado ? ' · Solo doble secado (MCA/CCA SECO)' : ''}${state.filterSucursal ? ' · Sucursal: '+sucLabel(state.filterSucursal) : ''}${state.filterFamilia ? ' · Familia: '+state.filterFamilia : ''}${state.filterEstado ? ' · Estado: '+(state.filterEstado==='falta'?'Falta despachar':'Cubierto') : ''}${state.filterProd ? ' · Producción: '+({plan:'Sin clasificar',espera:'En planificación',prod:'En producción',listo:'Listo para despachar'}[state.filterProd]||'') : ''}</div>
   </div>
   ${groupsHtml}
   `;
@@ -1604,129 +1718,6 @@ function viewSku(){
   </div>
   ${list.length ? rowsHtml : emptyState('Sin resultados', 'No hay SKU que coincidan con la búsqueda.')}
   ${list.length > maxShow ? `<p style="color:var(--muted);font-size:12px;">Mostrando ${maxShow} de ${list.length} SKU. Usa el buscador para acotar.</p>` : ''}
-  `;
-}
-
-function dateKey(d){
-  const dt = d instanceof Date ? d : new Date(d);
-  return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
-}
-
-// Agrupa las líneas de pedido por día de fecha compromiso de entrega (FEER),
-// quedándose con una entrada por N° de Orden (marcando "falta" si alguna de sus
-// líneas ese día todavía no está cubierta por stock).
-function buildCalendarioMap(){
-  const orderItems = buildOrderLines();
-  const map = {};
-  for(const it of orderItems){
-    if(!it.fechaCompromiso || !it.numeroOrden) continue;
-    const key = dateKey(it.fechaCompromiso);
-    if(!map[key]) map[key] = {};
-    const existing = map[key][it.numeroOrden];
-    if(!existing){
-      map[key][it.numeroOrden] = { numeroOrden: it.numeroOrden, cliente: it.cliente, sucursal: it.sucursal, faltante: it.faltante > 0 };
-    } else if(it.faltante > 0){
-      existing.faltante = true;
-    }
-  }
-  const out = {};
-  for(const k in map){
-    out[k] = Object.values(map[k]).sort((a,b) => compareOrden(a.numeroOrden, b.numeroOrden));
-  }
-  return out;
-}
-
-function viewCalendario(){
-  if(!state.pedidos.length || !state.stock.length){
-    return emptyState('Aún no hay datos suficientes', 'Importa pedidos y stock para ver el calendario de despacho.');
-  }
-  const calMap = buildCalendarioMap();
-  const today = startOfDay(new Date());
-  const rangeStart = new Date(today.getTime()); rangeStart.setDate(rangeStart.getDate() - 7);
-  const rangeEnd = new Date(today.getTime()); rangeEnd.setDate(rangeEnd.getDate() + 14);
-  // se completan semanas enteras (Dom-Sáb) para que el grillado se vea parejo
-  const gridStart = new Date(rangeStart.getTime()); gridStart.setDate(gridStart.getDate() - gridStart.getDay());
-  const gridEnd = new Date(rangeEnd.getTime()); gridEnd.setDate(gridEnd.getDate() + (6 - gridEnd.getDay()));
-
-  const days = [];
-  let cursor = new Date(gridStart.getTime());
-  while(cursor <= gridEnd){
-    days.push(new Date(cursor.getTime()));
-    cursor.setDate(cursor.getDate() + 1);
-  }
-
-  const dayLabels = ['DOM.','LUN.','MAR.','MIÉ.','JUE.','VIE.','SÁB.'];
-  const todayKey = dateKey(today);
-
-  const cellsHtml = days.map(d => {
-    const key = dateKey(d);
-    const inRange = d >= rangeStart && d <= rangeEnd;
-    const isToday = key === todayKey;
-    const ordenes = calMap[key] || [];
-    const chips = ordenes.map(o => `<span class="cal-order-chip ${o.faltante?'falta':'ok'}" data-orden="${escapeAttr(o.numeroOrden)}" title="${escapeAttr(o.cliente||'')}${o.cliente?' · ':''}${escapeAttr(sucLabel(o.sucursal)||'')}">${o.numeroOrden}</span>`).join('');
-    return `
-      <div class="cal-cell ${inRange?'':'out-range'} ${isToday?'today':''}">
-        <div class="cal-daynum">${d.getDate()}</div>
-        <div class="cal-orders">${chips}</div>
-      </div>`;
-  }).join('');
-
-  return `
-  <h2 class="view-title">Calendario de despacho</h2>
-  <p class="view-desc">N° de Orden según su fecha compromiso de entrega (FEER) — semana anterior y dos semanas siguientes a hoy.</p>
-  <div class="card" style="padding:0;overflow:hidden;">
-    <div class="cal-grid cal-header">
-      ${dayLabels.map(l => `<div class="cal-headcell">${l}</div>`).join('')}
-    </div>
-    <div class="cal-grid">
-      ${cellsHtml}
-    </div>
-  </div>
-  `;
-}
-
-function viewTraspasos(){
-  if(!state.pedidos.length || !state.stock.length){
-    return emptyState('Aún no hay datos suficientes', 'Importa pedidos y stock para ver sugerencias de traspaso entre sucursales.');
-  }
-  let sugerencias = computeTraspasos();
-  const familias = [...new Set(sugerencias.map(s=>s.familia).filter(Boolean))].sort();
-  if(state.filterFamilia) sugerencias = sugerencias.filter(s => s.familia === state.filterFamilia);
-  if(state.searchSku) sugerencias = sugerencias.filter(s => normKey(s.sku).includes(normKey(state.searchSku)));
-
-  if(!sugerencias.length){
-    return `
-    <h2 class="view-title">Sugerencias de traspaso</h2>
-    <p class="view-desc">Traspasos posibles entre sucursales para cubrir pedidos con faltante.</p>
-    ${emptyState('No hay traspasos que sugerir', 'O no hay faltantes pendientes, o no hay excedente de stock en otras sucursales para cubrirlos.')}
-    `;
-  }
-
-  const rows = sugerencias.map(s => `
-    <tr>
-      <td class="mono">${s.sku}</td>
-      <td>${sucLabel(s.sucursalDestino)}</td>
-      <td class="mono">${s.faltante}</td>
-      <td>${s.candidatos.map(c => `<span class="tag traspaso">${c.cantidad} desde ${sucLabel(c.desde)}</span>`).join(' ')}</td>
-      <td>${s.restanteSinCubrir > 0 ? `<span class="tag falta">${s.restanteSinCubrir} sin cubrir</span>` : '<span class="tag ok">Cubierto</span>'}</td>
-    </tr>`).join('');
-
-  return `
-  <h2 class="view-title">Sugerencias de traspaso</h2>
-  <p class="view-desc">Para cada faltante, sucursales con excedente del mismo SKU que podrían cubrirlo.</p>
-  <div class="toolbar">
-    <input type="text" id="searchSku" placeholder="Buscar SKU…" value="${state.searchSku}">
-    <select id="filterFamilia">
-      <option value="">Todas las familias</option>
-      ${familias.map(f => `<option value="${f}" ${state.filterFamilia===f?'selected':''}>${f}</option>`).join('')}
-    </select>
-  </div>
-  <div class="card">
-    <table>
-      <thead><tr><th>SKU</th><th>Sucursal destino</th><th>Faltante</th><th>Traspaso sugerido</th><th>Estado</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-  </div>
   `;
 }
 
@@ -1936,7 +1927,7 @@ function prodPipeline(p){
       idx: i, etapa: p.etapas[i], closed, prev,
       pending: Math.max(0, r3(prev - closed)),
       estado: p.estados[i] || null,
-      desde: i === 0 ? p.triage_at : p.avance_at[i - 1]
+      desde: i === 0 ? (p.estado_at || p.triage_at) : p.avance_at[i - 1]
     });
     prev = closed;
   }
@@ -1947,6 +1938,8 @@ function prodListoQty(p){
   const n = p.etapas.length;
   return p.qty_stock + (n ? (p.avance[n - 1] || 0) : 0);
 }
+// Estado del pedido. Las filas de la versión 1 del SQL no traen estado: se consideran en proceso.
+function estadoDe(p){ return p.estado || 'EN PROCESO'; }
 function etapaNombre(p, i){
   const e = p.etapas[i];
   let n = ETAPA_LABEL[e] || e;
@@ -1958,7 +1951,8 @@ function etapaChipLabel(p, i){
 }
 
 // Estado de producción de una línea de pedido (orderItem de buildOrderLines).
-// kind: 'sinprod' (reventa, no se produce) · 'plan' (aún sin clasificar) · 'prod' (en producción) · 'listo'
+// kind: 'sinprod' (reventa, no se produce) · 'plan' (aún sin clasificar) · 'espera' (clasificado, esperando MP: aún no pasa a producción)
+//       · 'prod' (EN PROCESO o PAUSADO) · 'listo'
 function prodInfo(it){
   const p = state.prodMap.get(it.lineKey) || null;
   if(!p){
@@ -1969,26 +1963,29 @@ function prodInfo(it){
   }
   const pipe = prodPipeline(p);
   const listo = prodListoQty(p);
+  const estado = estadoDe(p);
   const aviso = Math.abs(p.qty_total - it.cantidad) > 1e-9
     ? [{c:'late', t:'⚠ cantidad cambió (' + fmtQty(p.qty_total) + ' → ' + fmtQty(it.cantidad) + ')'}] : [];
   if(listo >= p.qty_total - 1e-9){
-    return {kind:'listo', segs:[{c:'listo', t:'Listo para despachar'}, ...aviso], p, pipe, listo};
+    return {kind:'listo', segs:[{c:'listo', t:'Listo para despachar'}, ...aviso], p, pipe, listo, estado:'TERMINADO'};
   }
   const segs = [];
   if(listo > 1e-9) segs.push({c:'listo', t:'Listo ' + fmtQty(listo)});
-  for(const st of pipe){
-    if(st.pending > 1e-9){
-      const est = st.estado ? ' · ' + (ESTADOS_PROD[st.estado] || st.estado) : '';
-      segs.push({c:'stage', t: etapaChipLabel(p, st.idx) + ' ' + fmtQty(st.pending) + est});
-    }
+  if(estado === 'ESPERANDO MP'){
+    segs.push({c:'espera', t:'Esperando MP ' + fmtQty(p.qty_total - listo)});
+    return {kind:'espera', segs: [...segs, ...aviso], p, pipe, listo, estado};
   }
-  return {kind:'prod', segs: [...segs, ...aviso], p, pipe, listo};
+  for(const st of pipe){
+    if(st.pending > 1e-9) segs.push({c:'stage', t: etapaChipLabel(p, st.idx) + ' ' + fmtQty(st.pending)});
+  }
+  if(estado === 'PAUSADO') segs.push({c:'late', t:'Pausado'});
+  return {kind:'prod', segs: [...segs, ...aviso], p, pipe, listo, estado};
 }
 function prodTitle(info){
   const p = info.p;
   if(!p) return '';
   const partes = ['Ruta: ' + ((RUTAS[p.ruta] && RUTAS[p.ruta].label) || (p.ruta === 'stock' ? 'Directo de stock' : p.ruta)),
-    'Pedido: ' + fmtQty(p.qty_total), 'Con stock: ' + fmtQty(p.qty_stock), 'A producción: ' + fmtQty(p.qty_prod)];
+    'Estado: ' + (ESTADOS[estadoDe(p)] || estadoDe(p)), 'Pedido: ' + fmtQty(p.qty_total), 'Con stock: ' + fmtQty(p.qty_stock), 'A producción: ' + fmtQty(p.qty_prod)];
   for(const st of info.pipe){
     partes.push(etapaNombre(p, st.idx) + ': cerrado ' + fmtQty(st.closed) + ' · pendiente ' + fmtQty(st.pending));
   }
@@ -2044,16 +2041,31 @@ async function prodAvance(lineKey, idx, qty, opts){
     return false;
   }
 }
-async function prodEstado(lineKey, idx, estado){
+// Cambia el estado de una o varias líneas (solo administrador; lo valida la base de datos).
+async function prodSetEstado(keys, estado, opts){
+  opts = opts || {};
+  if(!keys.length) return false;
   try{
-    const {data, error} = await supabaseClient.rpc('prod_estado', {p_line_key: lineKey, p_idx: idx, p_estado: estado || null});
-    if(error) throw new Error(error.message);
-    state.prodMap.set(lineKey, normProd(data));
-    toast('Estado actualizado');
-  }catch(e){
-    toast(e.message || 'No se pudo guardar', {err:true});
+    const {data, error} = await supabaseClient.rpc('prod_set_estado', {p_keys: keys, p_estado: estado});
+    if(error){
+      if(RPC_FALTA.test((error.message || '') + ' ' + (error.code || ''))) throw new Error('Falta actualizar la base de datos: ejecuta de nuevo supabase-produccion.sql (versión 2).');
+      throw new Error(error.message);
+    }
+    keys.forEach(k => state.planSel.delete(k));
     await loadProd();
     render();
+    const n = Number(data) || 0;
+    if(!opts.silent){
+      if(n) toast(n + (n === 1 ? ' línea' : ' líneas') + ' → ' + ESTADOS[estado] + (estado === 'EN PROCESO' ? ' · ya aparecen en "Mi área"' : ''),
+        opts.undoTo ? {undo: () => prodSetEstado(keys, opts.undoTo, {silent: true})} : undefined);
+      else toast('Sin cambios: las líneas ya estaban en ese estado o ya terminaron.');
+    }
+    return true;
+  }catch(e){
+    toast(e.message || 'No se pudo cambiar el estado', {err:true});
+    await loadProd();
+    render();
+    return false;
   }
 }
 async function prodQuitar(lineKey){
@@ -2068,6 +2080,11 @@ async function prodQuitar(lineKey){
   }
 }
 
+function avisoSqlV2(){
+  return state.isAdmin && !state.prodV2
+    ? '<div class="file-status err" style="margin:0 0 14px 0;">Falta actualizar la base de datos: ejecuta de nuevo <b>supabase-produccion.sql</b> (versión 2) en Supabase → SQL Editor. Mientras tanto no funcionan los estados ni las áreas nuevas.</div>'
+    : '';
+}
 function prodNoListo(){
   return `
   <h2 class="view-title">Seguimiento de producción</h2>
@@ -2089,12 +2106,13 @@ function viewProduccion(){
 
   const all = buildOrderLines().map(it => ({...it, info: prodInfo(it)}));
   const base = all.filter(it => it.info.kind !== 'sinprod');
-  const cnt = {plan: 0, prod: 0, listo: 0};
+  const cnt = {plan: 0, espera: 0, prod: 0, listo: 0};
   base.forEach(it => { cnt[it.info.kind]++; });
 
-  // lo que hay pendiente en cada etapa (solo pedidos vigentes)
+  // lo que hay pendiente en cada etapa (solo pedidos que ya están en producción)
   const stageAgg = {};
   for(const it of base){
+    if(it.info.kind !== 'prod') continue;
     for(const st of it.info.pipe){
       if(st.pending <= 1e-9) continue;
       const a = stageAgg[st.etapa] = stageAgg[st.etapa] || {lines: 0, qty: 0, dias: []};
@@ -2119,22 +2137,29 @@ function viewProduccion(){
   if(state.filterCliente) rows = rows.filter(it => normKey(it.cliente).includes(normKey(state.filterCliente)));
   if(state.searchSku) rows = rows.filter(it => normKey(it.sku).includes(normKey(state.searchSku)) || normKey(it.numeroOrden).includes(normKey(state.searchSku)));
   if(state.filterProd) rows = rows.filter(it => it.info.kind === state.filterProd);
-  if(state.filterEtapa) rows = rows.filter(it => it.info.pipe.some(st => st.etapa === state.filterEtapa && st.pending > 1e-9));
+  if(state.filterEtapa) rows = rows.filter(it => it.info.kind === 'prod' && it.info.pipe.some(st => st.etapa === state.filterEtapa && st.pending > 1e-9));
   rows = rows.slice().sort((a, b) => ((a.fechaPedido ? a.fechaPedido.getTime() : Infinity) - (b.fechaPedido ? b.fechaPedido.getTime() : Infinity)) || compareOrden(a.numeroOrden, b.numeroOrden));
 
   const bySuc = {};
   rows.forEach(it => { (bySuc[it.sucursal] = bySuc[it.sucursal] || []).push(it); });
   const hoy = startOfDay(new Date());
   const admin = state.isAdmin;
+  const adminCell = it => {
+    if(!it.info.p) return '';
+    const key = escapeAttr(it.lineKey);
+    const est = estadoDe(it.info.p);
+    const sel = it.info.kind === 'listo' ? '' : `<select class="est-sel" data-act="set-estado" data-key="${key}" aria-label="Estado del pedido">${ESTADOS_ASIGNABLES.map(k => `<option value="${k}" ${est === k ? 'selected' : ''}>${ESTADOS[k]}</option>`).join('')}</select>`;
+    return sel + `<button class="linkbtn" data-act="quitar" data-key="${key}" title="Sacar del seguimiento y volver a clasificar">↺ reclasificar</button>`;
+  };
   const groups = Object.keys(bySuc).sort().map(suc => `
     <div class="sucursal-group">
       <h3>${escapeAttr(sucLabel(suc))} <span class="count">${bySuc[suc].length} líneas</span></h3>
       <div class="table-scroll">
       <table class="tbl-pendientes">
         <colgroup>${admin
-          ? '<col style="width:7%"><col style="width:9%"><col style="width:12%"><col style="width:9%"><col style="width:26%"><col style="width:6%"><col style="width:25%"><col style="width:6%">'
+          ? '<col style="width:7%"><col style="width:8%"><col style="width:11%"><col style="width:8%"><col style="width:22%"><col style="width:5%"><col style="width:25%"><col style="width:14%">'
           : '<col style="width:8%"><col style="width:9%"><col style="width:13%"><col style="width:9%"><col style="width:29%"><col style="width:6%"><col style="width:26%">'}</colgroup>
-        <thead><tr><th>N° Orden</th><th>Fecha compromiso</th><th class="cliente-col">Cliente</th><th>SKU</th><th>Descripción</th><th>Pedido</th><th>Producción</th>${admin ? '<th></th>' : ''}</tr></thead>
+        <thead><tr><th>N° Orden</th><th>Fecha compromiso</th><th class="cliente-col">Cliente</th><th>SKU</th><th>Descripción</th><th>Pedido</th><th>Producción</th>${admin ? '<th>Estado del pedido</th>' : ''}</tr></thead>
         <tbody>
         ${bySuc[suc].map(it => {
           const vencida = it.fechaCompromiso && it.info.kind !== 'listo' && startOfDay(it.fechaCompromiso) <= hoy;
@@ -2146,7 +2171,7 @@ function viewProduccion(){
             <td class="desc-col" ${it.descripcion ? `title="${escapeAttr(it.descripcion)}"` : ''}>${escapeAttr(it.descripcion) || '—'}</td>
             <td class="mono">${fmtQty(it.cantidad)}</td>
             <td class="prod-col">${prodChipHtml(it)}</td>
-            ${admin ? `<td>${it.info.p ? `<button class="linkbtn" data-act="quitar" data-key="${escapeAttr(it.lineKey)}" title="Sacar del seguimiento y volver a clasificar">↺ reclasificar</button>` : ''}</td>` : ''}
+            ${admin ? `<td>${adminCell(it)}</td>` : ''}
           </tr>`;
         }).join('')}
         </tbody>
@@ -2156,9 +2181,11 @@ function viewProduccion(){
 
   return `
   <h2 class="view-title">Seguimiento de producción</h2>
-  <p class="view-desc">En qué etapa está cada pedido que requiere producción. Lo que ya tiene stock aparece como "Listo para despachar" una vez clasificado.</p>
+  <p class="view-desc">En qué etapa está cada pedido que requiere producción. Un pedido pasa a producción cuando se marca <b>EN PROCESO</b> en "Clasificar pedidos"; lo que ya tiene stock aparece como "Listo para despachar".</p>
+  ${avisoSqlV2()}
   <div class="cards-row">
     <div class="stat-card"><div class="num">${cnt.plan}</div><div class="lbl">Sin clasificar</div></div>
+    <div class="stat-card"><div class="num" style="color:#3A5A8C;">${cnt.espera}</div><div class="lbl">En planificación (esperando MP)</div></div>
     <div class="stat-card"><div class="num">${cnt.prod}</div><div class="lbl">En producción</div></div>
     <div class="stat-card"><div class="num" style="color:var(--teal);">${cnt.listo}</div><div class="lbl">Listas para despachar</div></div>
   </div>
@@ -2172,6 +2199,7 @@ function viewProduccion(){
     <select id="filterProd">
       <option value="">Todos los estados</option>
       <option value="plan" ${state.filterProd === 'plan' ? 'selected' : ''}>Sin clasificar</option>
+      <option value="espera" ${state.filterProd === 'espera' ? 'selected' : ''}>En planificación (esperando MP)</option>
       <option value="prod" ${state.filterProd === 'prod' ? 'selected' : ''}>En producción</option>
       <option value="listo" ${state.filterProd === 'listo' ? 'selected' : ''}>Listo para despachar</option>
     </select>
@@ -2193,13 +2221,16 @@ function pcardHtml(c){
   const pend = r3(st.pending);
   const pct = p.qty_prod > 0 ? Math.min(100, Math.round(100 * st.closed / p.qty_prod)) : 0;
   const ago = agoText(st.desde);
-  const estOpts = '<option value="">Estado…</option>' + Object.keys(ESTADOS_PROD).map(k => `<option value="${k}" ${st.estado === k ? 'selected' : ''}>${ESTADOS_PROD[k]}</option>`).join('');
   const attrs = `data-key="${key}" data-idx="${st.idx}" data-pend="${pend}"`;
+  const foot = [
+    st.closed > 0 ? `<button class="linkbtn" data-act="corregir" data-key="${key}" data-idx="${st.idx}">Corregir lo ya cerrado</button>` : '',
+    state.isAdmin ? `<button class="linkbtn" data-act="pausar" data-key="${key}" title="Saca esta línea de las áreas hasta que la vuelvas a pasar a EN PROCESO">Pausar esta línea</button>` : ''
+  ].filter(Boolean).join(' · ');
   return `
   <div class="pcard ${vencida ? 'vencida' : ''}">
     <div class="pcard-head"><span class="pcard-sku">${escapeAttr(it.sku)}</span><span class="pcard-ord">Orden ${escapeAttr(it.numeroOrden || '—')} · ${escapeAttr(sucLabel(it.sucursal))}</span></div>
     <div class="pcard-desc">${escapeAttr(it.descripcion || '')}</div>
-    <div class="pcard-meta">${it.cliente ? escapeAttr(it.cliente) + ' · ' : ''}Compromiso ${fmtDateOnly(it.fechaCompromiso)}${vencida ? ' <span class="late">· vencido</span>' : ''}${ago ? ' · ' + (st.idx === 0 ? 'clasificado ' : 'llegó a tu etapa ') + ago : ''}</div>
+    <div class="pcard-meta">${it.cliente ? escapeAttr(it.cliente) + ' · ' : ''}Compromiso ${fmtDateOnly(it.fechaCompromiso)}${vencida ? ' <span class="late">· vencido</span>' : ''}${ago ? ' · ' + (st.idx === 0 ? 'en proceso ' : 'llegó a tu etapa ') + ago : ''}</div>
     <div class="pcard-qty"><b>${fmtQty(pend)}</b> pendientes de ${fmtQty(p.qty_prod)} a producir${st.closed > 0 ? ' · ya cerradas ' + fmtQty(st.closed) : ''}
       <div class="bar-track" style="margin-top:6px;"><div class="bar-fill" style="width:${pct}%"></div></div>
     </div>
@@ -2207,24 +2238,38 @@ function pcardHtml(c){
       <button class="btn" data-act="cerrar-todo" ${attrs}>✓ Cerrar todo (${fmtQty(pend)})</button>
       <input type="number" class="qty-in" inputmode="decimal" min="0" step="any" placeholder="Parcial" aria-label="Cantidad parcial a cerrar">
       <button class="btn secondary" data-act="cerrar-parcial" ${attrs}>Cerrar parcial</button>
-      <select data-act="estado" data-key="${key}" data-idx="${st.idx}" aria-label="Estado de la etapa">${estOpts}</select>
     </div>
-    ${st.closed > 0 ? `<div class="pcard-foot"><button class="linkbtn" data-act="corregir" data-key="${key}" data-idx="${st.idx}">Corregir lo ya cerrado</button></div>` : ''}
+    ${foot ? `<div class="pcard-foot">${foot}</div>` : ''}
   </div>`;
+}
+
+// Áreas que le corresponden a la persona con sesión (el administrador ve todas).
+function misAreas(){
+  const todas = ['aserradero', 'remanufactura', 'secado', 'impregnacion', 'postes', 'admin'];
+  return state.isAdmin ? todas : todas.filter(a => state.roles.includes(a));
 }
 
 function viewMiArea(){
   if(!state.prodReady) return prodNoListo();
-  if(!state.rol) return emptyState('Inicia sesión', 'Entra con tu usuario para ver las etapas de tu área.');
-  const areaKey = state.rol === 'admin' ? (state.areaSel || 'aserradero') : state.rol;
-  const stages = Object.keys(ETAPA_AREA).filter(e => ETAPA_AREA[e] === areaKey);
+  if(!state.roles.length) return emptyState('Inicia sesión', 'Entra con tu usuario para ver las etapas de tu área.');
+  const areas = misAreas();
+  if(!areas.length) return emptyState('Sin área asignada', 'Tu usuario no tiene un área de producción asignada. Pídele al administrador que la configure.');
+  const sel = areas.includes(state.areaSel) ? state.areaSel : '';        // '' = todas mis áreas
+  const activas = sel ? [sel] : areas;
+  const stages = Object.keys(ETAPA_AREA).filter(e => activas.includes(ETAPA_AREA[e]));
 
   let cards = [];
+  let enEspera = 0;
   for(const it of buildOrderLines()){
     const p = state.prodMap.get(it.lineKey);
     if(!p) continue;
-    for(const st of prodPipeline(p)){
-      if(st.pending > 1e-9 && stages.includes(st.etapa)) cards.push({it, p, st});
+    const pipe = prodPipeline(p);
+    if(estadoDe(p) === 'EN PROCESO'){
+      for(const st of pipe){
+        if(st.pending > 1e-9 && stages.includes(st.etapa)) cards.push({it, p, st});
+      }
+    } else if(pipe.some(st => st.pending > 1e-9 && stages.includes(st.etapa))){
+      enEspera++;
     }
   }
   const sucursales = [...new Set(cards.map(c => c.it.sucursal))].sort();
@@ -2247,14 +2292,17 @@ function viewMiArea(){
     return `<h3 class="area-stage">${escapeAttr(label === ETAPA_LABEL[ETAPA_LISTO] ? 'Listo para despachar (liberar)' : label)} <span class="count">${g.cards.length} líneas · ${fmtQty(q)} un.</span></h3>${g.cards.map(pcardHtml).join('')}`;
   }).join('');
 
-  const selector = state.rol === 'admin' ? `
+  const selector = areas.length > 1 ? `
     <select data-act="area-sel" aria-label="Área">
-      ${['aserradero', 'secado', 'impregnacion', 'admin'].map(k => `<option value="${k}" ${k === areaKey ? 'selected' : ''}>${escapeAttr(AREAS[k].label)}</option>`).join('')}
+      <option value="">Todas mis áreas</option>
+      ${areas.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${escapeAttr(AREAS[k].label)}</option>`).join('')}
     </select>` : '';
+  const titulo = sel ? AREAS[sel].label : (state.isAdmin ? 'Todas las áreas' : areas.map(a => AREAS[a].short).join(' · '));
 
   return `
-  <h2 class="view-title">Mi área · ${escapeAttr(AREAS[areaKey].label)}</h2>
-  <p class="view-desc">Solo ves lo que está pendiente en tu proceso, del pedido más urgente al menos urgente. Al terminar, cierra la cantidad: las sucursales ven el avance al instante.</p>
+  <h2 class="view-title">Mi área · ${escapeAttr(titulo)}</h2>
+  <p class="view-desc">Solo ves los pedidos que ya están <b>EN PROCESO</b> y lo que está pendiente en tu proceso, del más urgente al menos urgente. Al terminar, cierra la cantidad: las sucursales ven el avance al instante.</p>
+  ${avisoSqlV2()}
   <div class="toolbar">
     ${selector}
     <input type="text" id="searchSku" placeholder="Buscar SKU u orden…" value="${escapeAttr(state.searchSku)}">
@@ -2265,7 +2313,8 @@ function viewMiArea(){
     <button class="btn secondary" data-act="prod-refresh">↻ Actualizar</button>
   </div>
   <div class="cards-row"><div class="stat-card"><div class="num">${cards.length}</div><div class="lbl">líneas pendientes en tu área</div></div><div class="stat-card"><div class="num">${fmtQty(totalQty)}</div><div class="lbl">unidades por cerrar</div></div></div>
-  ${groupHtml || emptyState('Nada pendiente en tu área', 'Cuando se clasifiquen nuevos pedidos que pasen por tu proceso, aparecerán aquí.')}`;
+  ${enEspera ? `<p class="note-line">${enEspera} ${enEspera === 1 ? 'línea más está' : 'líneas más están'} en planificación (esperando MP o pausadas) y aparecerán aquí cuando el administrador las pase a EN PROCESO.</p>` : ''}
+  ${groupHtml || emptyState('Nada pendiente en tu área', 'Cuando un pedido que pasa por tu proceso se marque EN PROCESO, aparecerá aquí.')}`;
 }
 
 function openCorregirModal(lineKey, idx){
@@ -2315,6 +2364,9 @@ function triageRutaFor(it){
   if(ov !== undefined) return ov;
   return it.cls.tipo === 'ruta' ? it.cls.ruta : '';
 }
+function triageEstadoFor(it){
+  return state.triageEstados[it.lineKey] || state.triageEstadoIni;
+}
 function triageCanSelect(it){
   return it.faltante <= 0 || !!RUTAS[triageRutaFor(it)];
 }
@@ -2325,10 +2377,57 @@ function triageResultado(it){
   const pasos = ruta.etapas.filter(e => e !== ETAPA_LISTO).map(e => ETAPA_LABEL[e]).join(' → ');
   return (it.asignado > 0 ? `<span class="pseg listo">${fmtQty(it.asignado)} listo</span> ` : '') + `<span class="pseg stage">Producir ${fmtQty(it.faltante)}: ${escapeAttr(pasos)}</span>`;
 }
+// Líneas ya clasificadas que todavía no pasan a producción (esperando MP) o que se pausaron.
+function planItems(){
+  const t = d => d ? d.getTime() : Infinity;
+  return buildOrderLines()
+    .map(it => ({...it, p: state.prodMap.get(it.lineKey) || null}))
+    .filter(it => {
+      if(!it.p) return false;
+      const e = estadoDe(it.p);
+      return (e === 'ESPERANDO MP' || e === 'PAUSADO') && prodListoQty(it.p) < it.p.qty_total - 1e-9;
+    })
+    .sort((a, b) => (t(a.fechaCompromiso) - t(b.fechaCompromiso)) || (t(a.fechaPedido) - t(b.fechaPedido)) || compareOrden(a.numeroOrden, b.numeroOrden));
+}
+function planFiltered(){
+  let rows = planItems();
+  if(state.planFilter) rows = rows.filter(i => estadoDe(i.p) === state.planFilter);
+  if(state.searchSku) rows = rows.filter(i => normKey(i.sku).includes(normKey(state.searchSku)) || normKey(i.numeroOrden).includes(normKey(state.searchSku)));
+  if(state.filterSucursal) rows = rows.filter(i => i.sucursal === state.filterSucursal);
+  return rows;
+}
+function estadoOpts(sel){
+  return ESTADOS_ASIGNABLES.map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${ESTADOS[k]}</option>`).join('');
+}
+
+function triageFiltered(all){
+  let rows = all;
+  if(state.triageFilter === 'produccion') rows = rows.filter(i => i.faltante > 0);
+  else if(state.triageFilter === 'stock') rows = rows.filter(i => i.faltante <= 0);
+  else if(state.triageFilter === 'sinruta') rows = rows.filter(i => i.faltante > 0 && !RUTAS[triageRutaFor(i)]);
+  if(state.searchSku) rows = rows.filter(i => normKey(i.sku).includes(normKey(state.searchSku)) || normKey(i.numeroOrden).includes(normKey(state.searchSku)));
+  if(state.filterSucursal) rows = rows.filter(i => i.sucursal === state.filterSucursal);
+  return rows;
+}
 
 function viewTriage(){
   if(!state.prodReady) return prodNoListo();
   if(!state.pedidos.length || !state.stock.length) return emptyState('Aún no hay datos suficientes', 'Importa Pedidos y Stock para poder clasificar.');
+  const nNuevas = triageItems().length;
+  const nPlan = planItems().length;
+  const tab = state.triageTab === 'plan' ? 'plan' : 'nuevas';
+  return `
+  <h2 class="view-title">Clasificar pedidos</h2>
+  <p class="view-desc">Cada línea nueva se clasifica una sola vez: lo que cubre el stock queda <b>listo para despachar</b> y solo el faltante va a producción, siguiendo la ruta de su tipo de producto. Elige su <b>estado</b>: cuando esté <b>EN PROCESO</b> pasa a producción y cada área empieza a cerrar sus etapas.</p>
+  ${avisoSqlV2()}
+  <div class="tabs" role="tablist">
+    <button class="tab ${tab === 'nuevas' ? 'active' : ''}" role="tab" data-act="tri-tab" data-tab="nuevas">Por clasificar <span class="tab-n">${nNuevas}</span></button>
+    <button class="tab ${tab === 'plan' ? 'active' : ''}" role="tab" data-act="tri-tab" data-tab="plan">En planificación <span class="tab-n">${nPlan}</span></button>
+  </div>
+  ${tab === 'plan' ? viewPlan() : viewNuevas()}`;
+}
+
+function viewNuevas(){
   const all = triageItems();
   const nProd = all.filter(i => i.faltante > 0).length;
   const nParcial = all.filter(i => i.faltante > 0 && i.asignado > 0).length;
@@ -2336,12 +2435,7 @@ function viewTriage(){
   const nSinRuta = all.filter(i => i.faltante > 0 && !RUTAS[triageRutaFor(i)]).length;
   const nReventa = buildOrderLines().filter(it => !state.prodMap.has(it.lineKey) && clasificarRuta(it.sku, it.descripcion, it.familia).tipo === 'reventa').length;
 
-  let rows = all;
-  if(state.triageFilter === 'produccion') rows = rows.filter(i => i.faltante > 0);
-  else if(state.triageFilter === 'stock') rows = rows.filter(i => i.faltante <= 0);
-  else if(state.triageFilter === 'sinruta') rows = rows.filter(i => i.faltante > 0 && !RUTAS[triageRutaFor(i)]);
-  if(state.searchSku) rows = rows.filter(i => normKey(i.sku).includes(normKey(state.searchSku)) || normKey(i.numeroOrden).includes(normKey(state.searchSku)));
-  if(state.filterSucursal) rows = rows.filter(i => i.sucursal === state.filterSucursal);
+  const rows = triageFiltered(all);
   const sucursales = [...new Set(all.map(i => i.sucursal))].sort();
   const nSel = [...state.triageSel].filter(k => all.some(i => i.lineKey === k && triageCanSelect(i))).length;
 
@@ -2349,8 +2443,9 @@ function viewTriage(){
   const body = rows.map(it => {
     const sel = state.triageSel.has(it.lineKey);
     const ok = triageCanSelect(it);
+    const key = escapeAttr(it.lineKey);
     return `<tr>
-      <td><input type="checkbox" data-act="tri-sel" data-key="${escapeAttr(it.lineKey)}" ${sel && ok ? 'checked' : ''} ${ok ? '' : 'disabled'}></td>
+      <td><input type="checkbox" data-act="tri-sel" data-key="${key}" ${sel && ok ? 'checked' : ''} ${ok ? '' : 'disabled'}></td>
       <td class="mono">${escapeAttr(it.numeroOrden || '—')}</td>
       <td>${escapeAttr(sucLabel(it.sucursal))}</td>
       <td class="mono">${escapeAttr(it.sku)}</td>
@@ -2358,14 +2453,13 @@ function viewTriage(){
       <td class="mono">${fmtQty(it.cantidad)}</td>
       <td class="mono">${fmtQty(it.asignado)}</td>
       <td class="mono"><b>${it.faltante > 0 ? fmtQty(it.faltante) : '—'}</b></td>
-      <td>${it.faltante > 0 ? `<select data-act="tri-ruta" data-key="${escapeAttr(it.lineKey)}">${rutaOpts(triageRutaFor(it))}</select>` : '<span style="color:var(--muted);font-size:12px;">no aplica</span>'}</td>
+      <td>${it.faltante > 0 ? `<select data-act="tri-ruta" data-key="${key}">${rutaOpts(triageRutaFor(it))}</select>` : '<span style="color:var(--muted);font-size:12px;">no aplica</span>'}</td>
+      <td>${it.faltante > 0 ? `<select data-act="tri-estado" data-key="${key}" aria-label="Estado inicial">${estadoOpts(triageEstadoFor(it))}</select>` : '<span style="color:var(--muted);font-size:12px;">automático</span>'}</td>
       <td>${triageResultado(it)}</td>
     </tr>`;
   }).join('');
 
   return `
-  <h2 class="view-title">Clasificar pedidos</h2>
-  <p class="view-desc">Cada línea nueva se clasifica una sola vez: lo que cubre el stock queda <b>listo para despachar</b> y solo el faltante se envía a producción, siguiendo la ruta de su tipo de producto.</p>
   <div class="cards-row">
     <div class="stat-card"><div class="num">${all.length}</div><div class="lbl">líneas por clasificar</div></div>
     <div class="stat-card"><div class="num" style="color:var(--teal);">${nStock}</div><div class="lbl">cubiertas con stock</div></div>
@@ -2384,13 +2478,66 @@ function viewTriage(){
       <option value="sinruta" ${state.triageFilter === 'sinruta' ? 'selected' : ''}>Solo sin ruta</option>
       <option value="todas" ${state.triageFilter === 'todas' ? 'selected' : ''}>Todas</option>
     </select>
+  </div>
+  <div class="toolbar">
+    <label class="inline-lbl">Estado inicial por defecto
+      <select data-act="tri-estado-ini">${estadoOpts(state.triageEstadoIni)}</select>
+    </label>
     <button class="btn secondary" data-act="tri-selall">Seleccionar / quitar todas las visibles</button>
     <button class="btn" id="triConfirmBtn" data-act="tri-confirm" ${nSel ? '' : 'disabled'}>Clasificar seleccionadas (${nSel})</button>
   </div>
-  ${nReventa ? `<p class="view-desc" style="margin-top:-6px;">${nReventa} líneas de productos de reventa (familia FERT) no requieren producción y no se listan aquí.</p>` : ''}
+  ${nReventa ? `<p class="note-line">${nReventa} líneas de productos de reventa (familia FERT) no requieren producción y no se listan aquí.</p>` : ''}
   ${rows.length ? `<div class="card" style="padding:0;"><div class="table-scroll"><table class="tbl-triage">
-    <thead><tr><th></th><th>N° Orden</th><th>Sucursal</th><th>SKU</th><th>Descripción</th><th>Pedido</th><th>Stock asignado</th><th>A producir</th><th>Ruta</th><th>Resultado</th></tr></thead>
+    <thead><tr><th></th><th>N° Orden</th><th>Sucursal</th><th>SKU</th><th>Descripción</th><th>Pedido</th><th>Stock asignado</th><th>A producir</th><th>Ruta</th><th>Estado</th><th>Resultado</th></tr></thead>
     <tbody>${body}</tbody></table></div></div>` : emptyState('Nada por clasificar con este filtro', 'Cuando importes nuevos pedidos, las líneas nuevas aparecerán aquí.')}`;
+}
+
+function viewPlan(){
+  const all = planItems();
+  const rows = planFiltered();
+  const nEsp = all.filter(i => estadoDe(i.p) === 'ESPERANDO MP').length;
+  const nPau = all.length - nEsp;
+  const sucursales = [...new Set(all.map(i => i.sucursal))].sort();
+  const nSel = [...state.planSel].filter(k => rows.some(i => i.lineKey === k)).length;
+  const body = rows.map(it => {
+    const key = escapeAttr(it.lineKey);
+    const est = estadoDe(it.p);
+    const vencida = it.fechaCompromiso && startOfDay(it.fechaCompromiso) <= startOfDay(new Date());
+    return `<tr>
+      <td><input type="checkbox" data-act="plan-sel" data-key="${key}" ${state.planSel.has(it.lineKey) ? 'checked' : ''}></td>
+      <td class="mono"><span class="orden-link" data-orden="${escapeAttr(it.numeroOrden)}">${escapeAttr(it.numeroOrden || '—')}</span></td>
+      <td>${escapeAttr(sucLabel(it.sucursal))}</td>
+      <td class="mono ${vencida ? 'fecha-vencida' : ''}">${fmtDateOnly(it.fechaCompromiso)}</td>
+      <td class="mono">${escapeAttr(it.sku)}</td>
+      <td class="desc-col" ${it.descripcion ? `title="${escapeAttr(it.descripcion)}"` : ''}>${escapeAttr(it.descripcion) || '—'}</td>
+      <td class="mono"><b>${fmtQty(it.p.qty_prod)}</b></td>
+      <td>${escapeAttr((RUTAS[it.p.ruta] || {}).label || it.p.ruta)}</td>
+      <td><select data-act="set-estado" data-key="${key}" aria-label="Estado del pedido">${estadoOpts(est)}</select></td>
+    </tr>`;
+  }).join('');
+  return `
+  <div class="cards-row">
+    <div class="stat-card"><div class="num" style="color:#3A5A8C;">${nEsp}</div><div class="lbl">esperando MP</div></div>
+    <div class="stat-card"><div class="num" style="color:var(--rust);">${nPau}</div><div class="lbl">pausadas</div></div>
+  </div>
+  <div class="toolbar">
+    <input type="text" id="searchSku" placeholder="Buscar SKU u orden…" value="${escapeAttr(state.searchSku)}">
+    <select id="filterSucursal">
+      <option value="">Todas las sucursales</option>
+      ${sucursales.map(s => `<option value="${escapeAttr(s)}" ${state.filterSucursal === s ? 'selected' : ''}>${escapeAttr(sucLabel(s))}</option>`).join('')}
+    </select>
+    <select data-act="plan-filter" aria-label="Filtrar por estado">
+      <option value="">Todos los estados</option>
+      <option value="ESPERANDO MP" ${state.planFilter === 'ESPERANDO MP' ? 'selected' : ''}>Esperando MP</option>
+      <option value="PAUSADO" ${state.planFilter === 'PAUSADO' ? 'selected' : ''}>Pausado</option>
+    </select>
+    <button class="btn secondary" data-act="plan-selall">Seleccionar / quitar todas las visibles</button>
+    <button class="btn" id="planReleaseBtn" data-act="plan-release" ${nSel ? '' : 'disabled'}>▶ Pasar a EN PROCESO (${nSel})</button>
+  </div>
+  <p class="note-line">Estas líneas ya están clasificadas pero todavía no aparecen en "Mi área". Al pasarlas a <b>EN PROCESO</b>, el jefe de cada área empieza a cerrar sus etapas.</p>
+  ${rows.length ? `<div class="card" style="padding:0;"><div class="table-scroll"><table class="tbl-triage">
+    <thead><tr><th></th><th>N° Orden</th><th>Sucursal</th><th>Fecha compromiso</th><th>SKU</th><th>Descripción</th><th>A producir</th><th>Ruta</th><th>Estado</th></tr></thead>
+    <tbody>${body}</tbody></table></div></div>` : emptyState('Nada en planificación', 'Las líneas clasificadas como "Esperando MP" o "Pausado" aparecen aquí hasta que las pases a EN PROCESO.')}`;
 }
 
 function triageUpdateBar(){
@@ -2399,17 +2546,23 @@ function triageUpdateBar(){
   const b = document.getElementById('triConfirmBtn');
   if(b){ b.textContent = 'Clasificar seleccionadas (' + n + ')'; b.disabled = !n; }
 }
+function planUpdateBar(){
+  const rows = planFiltered();
+  const n = [...state.planSel].filter(k => rows.some(i => i.lineKey === k)).length;
+  const b = document.getElementById('planReleaseBtn');
+  if(b){ b.textContent = '▶ Pasar a EN PROCESO (' + n + ')'; b.disabled = !n; }
+}
 function triageSelectAll(){
-  const all = triageItems();
-  let rows = all;
-  if(state.triageFilter === 'produccion') rows = rows.filter(i => i.faltante > 0);
-  else if(state.triageFilter === 'stock') rows = rows.filter(i => i.faltante <= 0);
-  else if(state.triageFilter === 'sinruta') rows = rows.filter(i => i.faltante > 0 && !RUTAS[triageRutaFor(i)]);
-  if(state.searchSku) rows = rows.filter(i => normKey(i.sku).includes(normKey(state.searchSku)) || normKey(i.numeroOrden).includes(normKey(state.searchSku)));
-  if(state.filterSucursal) rows = rows.filter(i => i.sucursal === state.filterSucursal);
+  const rows = triageFiltered(triageItems());
   const elegibles = rows.filter(triageCanSelect);
   const todasMarcadas = elegibles.length > 0 && elegibles.every(i => state.triageSel.has(i.lineKey));
   elegibles.forEach(i => { if(todasMarcadas) state.triageSel.delete(i.lineKey); else state.triageSel.add(i.lineKey); });
+  render();
+}
+function planSelectAll(){
+  const rows = planFiltered();
+  const todasMarcadas = rows.length > 0 && rows.every(i => state.planSel.has(i.lineKey));
+  rows.forEach(i => { if(todasMarcadas) state.planSel.delete(i.lineKey); else state.planSel.add(i.lineKey); });
   render();
 }
 function triagePayload(){
@@ -2426,7 +2579,8 @@ function triagePayload(){
       fecha_pedido: toIso(it.fechaPedido), fecha_compromiso: toIso(it.fechaCompromiso),
       qty_total: total, qty_stock: stock, qty_prod: prod,
       ruta: prod > 0 && ruta ? rutaId : 'stock',   // sin producción = directo de stock
-      etapas: prod > 0 && ruta ? [...ruta.etapas] : []
+      etapas: prod > 0 && ruta ? [...ruta.etapas] : [],
+      estado: triageEstadoFor(it)                   // sin producción, la base lo deja TERMINADO
     };
   });
 }
@@ -2436,8 +2590,12 @@ function triageAskConfirm(){
   const directo = payload.filter(p => p.qty_prod === 0).length;
   const parcial = payload.filter(p => p.qty_prod > 0 && p.qty_stock > 0).length;
   const prod = payload.length - directo;
+  const enProc = payload.filter(p => p.qty_prod > 0 && p.estado === 'EN PROCESO').length;
+  const plan = prod - enProc;
   askConfirm(
-    `Se clasificarán <b>${payload.length}</b> líneas: <b>${directo}</b> quedan listas para despachar (stock) y <b>${prod}</b> pasan a producción${parcial ? ` (${parcial} con una parte ya cubierta con stock)` : ''}. Después de clasificar, la cantidad queda fija; si algo cambia puedes reclasificar la línea desde "Producción".`,
+    `Se clasificarán <b>${payload.length}</b> líneas: <b>${directo}</b> quedan listas para despachar (stock) y <b>${prod}</b> van a producción${parcial ? ` (${parcial} con una parte ya cubierta con stock)` : ''}. ` +
+    `De esas, <b>${enProc}</b> quedan EN PROCESO (aparecen en "Mi área" de cada jefe) y <b>${plan}</b> quedan en planificación (esperando MP o pausadas). ` +
+    `Después de clasificar, la cantidad queda fija; si algo cambia puedes reclasificar la línea desde "Producción".`,
     triageConfirmar, 'Sí, clasificar', false);
 }
 async function triageConfirmar(){
@@ -2450,7 +2608,7 @@ async function triageConfirmar(){
       if(error) throw new Error(error.message);
       n += Number(data) || 0;
     }
-    payload.forEach(p => state.triageSel.delete(p.line_key));
+    payload.forEach(p => { state.triageSel.delete(p.line_key); delete state.triageEstados[p.line_key]; });
     await loadProd();
     render();
     toast(n + ' líneas clasificadas');
@@ -2481,16 +2639,27 @@ async function onMainClick(e){
     prodAvance(t.dataset.key, +t.dataset.idx, r3(v));
   } else if(act === 'corregir'){
     openCorregirModal(t.dataset.key, +t.dataset.idx);
+  } else if(act === 'pausar'){
+    prodSetEstado([t.dataset.key], 'PAUSADO', {undoTo: 'EN PROCESO'});
   } else if(act === 'quitar'){
     const key = t.dataset.key;
     askConfirm('Esta línea saldrá del seguimiento, se pierde su avance y volverá a "Clasificar pedidos". ¿Continuar?', () => prodQuitar(key), 'Sí, reclasificar');
   } else if(act === 'stage-filter'){
     state.filterEtapa = state.filterEtapa === t.dataset.etapa ? '' : t.dataset.etapa;
     render();
+  } else if(act === 'tri-tab'){
+    state.triageTab = t.dataset.tab === 'plan' ? 'plan' : 'nuevas';
+    state.searchSku = ''; state.filterSucursal = '';
+    render();
   } else if(act === 'tri-selall'){
     triageSelectAll();
   } else if(act === 'tri-confirm'){
     triageAskConfirm();
+  } else if(act === 'plan-selall'){
+    planSelectAll();
+  } else if(act === 'plan-release'){
+    const keys = [...state.planSel].filter(k => planFiltered().some(i => i.lineKey === k));
+    if(keys.length) prodSetEstado(keys, 'EN PROCESO');
   } else if(act === 'prod-refresh'){
     await loadProd();
     render();
@@ -2501,12 +2670,23 @@ function onMainChange(e){
   const t = e.target.closest('[data-act]');
   if(!t) return;
   const act = t.dataset.act;
-  if(act === 'estado') prodEstado(t.dataset.key, +t.dataset.idx, t.value);
+  if(act === 'set-estado') prodSetEstado([t.dataset.key], t.value);
   else if(act === 'tri-sel'){
     if(t.checked) state.triageSel.add(t.dataset.key); else state.triageSel.delete(t.dataset.key);
     triageUpdateBar();
+  } else if(act === 'plan-sel'){
+    if(t.checked) state.planSel.add(t.dataset.key); else state.planSel.delete(t.dataset.key);
+    planUpdateBar();
   } else if(act === 'tri-ruta'){
     state.triageRutas[t.dataset.key] = t.value;
+    render();
+  } else if(act === 'tri-estado'){
+    state.triageEstados[t.dataset.key] = t.value;
+  } else if(act === 'tri-estado-ini'){
+    state.triageEstadoIni = t.value;
+    render();
+  } else if(act === 'plan-filter'){
+    state.planFilter = t.value;
     render();
   } else if(act === 'area-sel'){
     state.areaSel = t.value;
@@ -2530,6 +2710,113 @@ function startProdAutoRefresh(){
   }, 60000);
 }
 
+// ---------- línea de tiempo del avance de producción (ambientación logística) ----------
+const ICON_PATHS = {
+  truck:  '<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+  log:    '<ellipse cx="7" cy="12" rx="3" ry="6.5"/><path d="M7 5.5h11a3 6.5 0 0 1 0 13H7"/><path d="M7 9.5a1 2.5 0 0 1 0 5"/>',
+  flame:  '<path d="M12 3c.5 3 5 5.5 5 10.2A5 5 0 0 1 7 13.2c0-1.9.9-3.2 2-4.2 0 1.5.7 2.5 1.8 2.8C11.3 9.5 10.6 6 12 3z"/>',
+  drop:   '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  layers: '<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5l9 4.5 9-4.5"/>',
+  pole:   '<path d="M12 2v20"/><path d="M6 6h12M8 10.5h8"/><path d="M9 22h6"/>',
+  box:    '<path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>',
+  flag:   '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4 2.5 4H5"/>',
+  check:  '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  pause:  '<path d="M9 6v12M15 6v12"/>',
+  clock:  '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+};
+function svgIcon(name){
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_PATHS[name] || ''}</svg>`;
+}
+function fmtDay(v){
+  if(!v) return '';
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? '' : fmtDateOnly(d);
+}
+
+// Recorrido del pedido: una parada por etapa de su ruta + FINALIZADO (que ocurre al despachar y sacar la línea del archivo).
+function prodTrackHtml(it, info){
+  info = info || prodInfo(it);
+  const p = info.p;
+  if(!p) return '';
+  const th = RUTA_THEME[p.ruta] || RUTA_THEME.stock;
+  const rutaLabel = (RUTAS[p.ruta] && RUTAS[p.ruta].label) || (p.ruta === 'stock' ? 'Directo de stock' : String(p.ruta));
+  const estado = info.kind === 'listo' ? 'TERMINADO' : estadoDe(p);
+  const hold = estado === 'ESPERANDO MP' || estado === 'PAUSADO';
+  const total = p.qty_prod;
+  const listo = info.listo !== undefined ? info.listo : prodListoQty(p);
+  const nodes = [];
+
+  if(info.pipe.length){
+    info.pipe.forEach(st => {
+      const esListo = st.etapa === ETAPA_LISTO;
+      const den = esListo ? p.qty_total : total;
+      const num = esListo ? listo : st.closed;                    // "Listo" incluye lo que ya se cubría con stock
+      const done = num >= den - 1e-9;
+      const active = !done && st.pending > 1e-9;
+      const at = p.avance_at[st.idx];
+      let when;
+      if(done) when = at ? `Cerrado<br>${fmtDay(at)}` : (esListo && p.qty_stock >= p.qty_total ? 'Cubierto con stock' : 'Cerrado');
+      else if(st.closed > 0 && at) when = `Últ. cierre<br>${fmtDay(at)}`;
+      else if(active) when = hold ? (estado === 'PAUSADO' ? 'Pausado' : 'En planificación') : (st.desde ? `Pendiente desde<br>${fmtDay(st.desde)}` : 'Pendiente');
+      else when = 'Por iniciar';
+      if(esListo && p.qty_stock > 0 && !done) when += `<br>incl. ${fmtQty(p.qty_stock)} de stock`;
+      const area = ETAPA_AREA[st.etapa];
+      nodes.push({
+        state: done ? 'done' : (active ? 'active' : (st.closed > 0 ? 'part' : 'todo')),
+        name: etapaNombre(p, st.idx), area: area === 'admin' ? 'Supply Chain' : (AREAS[area] || {}).label || '',
+        icon: ETAPA_ICON[st.etapa] || 'box', num, den, pct: den > 0 ? Math.min(100, Math.round(100 * num / den)) : 0,
+        fill: total > 0 ? Math.min(100, Math.round(100 * st.closed / total)) : 0, when
+      });
+    });
+  } else {
+    // todo cubierto con stock: no pasa por producción
+    nodes.push({state:'done', name:'Listo para despachar', area:'Supply Chain', icon:'box', num:p.qty_total, den:p.qty_total, pct:100, fill:100, when:'Cubierto con stock'});
+  }
+  const lastIdx = nodes.length - 1;
+  nodes[lastIdx].toNext = info.kind === 'listo';
+  nodes.push({state: info.kind === 'listo' ? 'next' : 'todo', name:'Finalizado', area:'Despacho', icon:'flag', num:null,
+    when: info.kind === 'listo' ? 'Listo para salir' : 'Al despachar', fill:0});
+
+  // el camión va en la parada más adelantada que tiene material
+  let lead = -1;
+  nodes.forEach((n, i) => { if(i < nodes.length - 1 && n.state === 'active') lead = i; });
+  if(info.kind === 'listo' || lead < 0) lead = lastIdx;
+  const marker = estado === 'PAUSADO' ? 'pause' : (estado === 'ESPERANDO MP' ? 'clock' : 'truck');
+  const markerTitle = estado === 'PAUSADO' ? 'Pedido pausado' : (estado === 'ESPERANDO MP' ? 'Esperando materia prima' : 'Aquí va el pedido');
+
+  const li = nodes.map((n, i) => `
+    <li class="trk-node ${n.state}${n.toNext ? ' to-next' : ''}" style="--fill:${n.fill}%">
+      ${i === lead ? `<span class="trk-truck" title="${markerTitle}">${svgIcon(marker)}</span>` : ''}
+      <div class="trk-dot">${svgIcon(n.state === 'done' ? 'check' : n.icon)}</div>
+      <div class="trk-txt">
+        <div class="trk-name">${escapeAttr(n.name)}</div>
+        <div class="trk-area">${escapeAttr(n.area)}</div>
+        ${n.num !== null && n.num !== undefined ? `<div class="trk-qty">${fmtQty(n.num)}<small> / ${fmtQty(n.den)}</small></div><div class="trk-bar"><i style="width:${n.pct}%"></i></div>` : ''}
+        <div class="trk-when">${n.when}</div>
+      </div>
+    </li>`).join('');
+
+  const aviso = Math.abs(p.qty_total - it.cantidad) > 1e-9
+    ? `<span class="trk-warn">⚠ La cantidad del pedido cambió (${fmtQty(p.qty_total)} → ${fmtQty(it.cantidad)})</span>` : '';
+  return `
+  <div class="trk ${hold ? 'hold' : ''}" style="--rc:${th.bg};--rcfg:${th.fg}">
+    <div class="trk-banner">
+      <span class="trk-route">${svgIcon('truck')}${escapeAttr(rutaLabel)}</span>
+      <span class="trk-sku">${escapeAttr(p.sku)}</span>
+      <span class="trk-est e-${estado.replace(/ /g, '_')}">${escapeAttr(ESTADOS[estado] || estado)}</span>
+    </div>
+    <ol class="trk-track">${li}</ol>
+    <div class="trk-foot">
+      <span>Pedido <b>${fmtQty(p.qty_total)}</b></span>
+      <span>Con stock <b>${fmtQty(p.qty_stock)}</b></span>
+      <span>A producir <b>${fmtQty(p.qty_prod)}</b></span>
+      <span>Listo para despachar <b>${fmtQty(listo)}</b></span>
+      <span>Compromiso <b>${fmtDateOnly(it.fechaCompromiso)}</b></span>
+      ${aviso}
+    </div>
+  </div>`;
+}
+
 // ---------- modal detalle de orden ----------
 function openOrdenModal(numeroOrden){
   const keysAll = buildLineKeys();
@@ -2547,7 +2834,16 @@ function openOrdenModal(numeroOrden){
   const fecha = rows.find(r=>r.fechaPedido) ? fmtDateOnly(rows.find(r=>r.fechaPedido).fechaPedido) : '—';
   const cliente = (rows.find(r=>r.cliente) || {}).cliente || '';
 
-  const bodyRows = rowsK.map(({r, key}) => `
+  const bodyRows = rowsK.map(({r, key}, i) => {
+    const it = itemByKey[key];
+    const info = it ? prodInfo(it) : null;
+    let prodCell = '';
+    if(state.prodReady){
+      if(!it) prodCell = '<td>—</td>';
+      else if(info.p) prodCell = `<td><button type="button" class="trk-toggle" data-trk="${i}" aria-expanded="false" aria-controls="trk-${i}" title="Ver la evolución del avance en producción">${prodChipHtml(it)}<span class="trk-hint">ver avance</span></button></td>`;
+      else prodCell = `<td>${prodChipHtml(it) || '—'}</td>`;
+    }
+    const main = `
     <tr>
       <td class="mono">${r.sku}</td>
       <td>${r.descripcion || descMap[r.sku] || '—'}</td>
@@ -2556,23 +2852,50 @@ function openOrdenModal(numeroOrden){
       <td class="mono">${r.cantidadPedida != null ? r.cantidadPedida : r.cantidad}</td>
       <td class="mono">${r.entregado || 0}</td>
       <td class="mono">${r.cantidad}</td>
-      ${state.prodReady ? `<td>${itemByKey[key] ? (prodChipHtml(itemByKey[key]) || '—') : '—'}</td>` : ''}
-    </tr>`).join('');
+      ${prodCell}
+    </tr>`;
+    const trk = (state.prodReady && info && info.p)
+      ? `<tr class="trk-row" id="trk-${i}" hidden><td colspan="8">${prodTrackHtml(it, info)}</td></tr>` : '';
+    return main + trk;
+  }).join('');
 
   document.getElementById('ordenModalBox').innerHTML = `
     <button class="modal-close" id="ordenModalClose">✕ cerrar</button>
     <h3>Orden N° ${numeroOrden}</h3>
     <div class="modal-cliente">Cliente: <b>${cliente || '—'}</b></div>
     <div class="modal-sub">${rows.length} SKU · Sucursal ${sucursales} · Fecha pedido ${fecha}</div>
+    <div class="table-scroll">
     <table>
       <thead><tr><th>SKU</th><th>Descripción</th><th>Sucursal</th><th>Bodega</th><th>Cant. Pedida</th><th>Entregado</th><th>Pendiente</th>${state.prodReady ? '<th>Producción</th>' : ''}</tr></thead>
       <tbody>${bodyRows}</tbody>
     </table>
+    </div>
     <div class="modal-total">Totales orden — Pedida: <b>${totalPedida}</b> · Entregado: <b>${totalEntregado}</b> · Pendiente: <b>${totalPendiente}</b></div>
   `;
   document.getElementById('ordenModalOverlay').classList.remove('hidden');
   document.getElementById('ordenModalClose').addEventListener('click', closeOrdenModal);
+  document.querySelectorAll('#ordenModalBox .trk-toggle').forEach(b => b.addEventListener('click', () => {
+    const row = document.getElementById('trk-' + b.dataset.trk);
+    if(!row) return;
+    const abrir = row.hidden;
+    row.hidden = !abrir;
+    b.setAttribute('aria-expanded', String(abrir));
+    if(abrir) trkAjustarAncho();
+    if(abrir && row.scrollIntoView) row.scrollIntoView({block:'nearest', behavior:'smooth'});
+  }));
 }
+
+// La fila desplegable ocupa todo el ancho de la tabla; en el teléfono la tabla es más ancha que la
+// pantalla y se desplaza dentro de su contenedor. Se fija el ancho de la línea de tiempo al ancho
+// visible del contenedor (y queda pegada a la izquierda) para que siempre se vea completa.
+function trkAjustarAncho(){
+  const sc = document.querySelector('#ordenModalBox .table-scroll');
+  if(!sc) return;
+  sc.style.setProperty('--trkw', sc.clientWidth + 'px');
+}
+window.addEventListener('resize', () => {
+  if(document.querySelector('#ordenModalBox .trk-row:not([hidden])')) trkAjustarAncho();
+});
 
 function closeOrdenModal(){
   document.getElementById('ordenModalOverlay').classList.add('hidden');
@@ -2610,7 +2933,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 function render(){
-  const curNav = NAV_ITEMS.find(n => n.view === state.view);
+  const curNav = NAV_FLAT.find(n => n.view === state.view);
   if(curNav && !navVisible(curNav)) state.view = 'pendientes';
   renderNav();
   renderSidebarMeta();
@@ -2622,8 +2945,6 @@ function render(){
   if(state.view === 'importar' && state.isAdmin) body = viewImportar();
   else if(state.view === 'pendientes') body = viewPendientes();
   else if(state.view === 'sku') body = viewSku();
-  else if(state.view === 'traspasos') body = viewTraspasos();
-  else if(state.view === 'calendario') body = viewCalendario();
   else if(state.view === 'abastecimiento') body = viewAbastecimiento();
   else if(state.view === 'produccion') body = viewProduccion();
   else if(state.view === 'miarea') body = viewMiArea();
@@ -2675,9 +2996,6 @@ function render(){
   document.querySelectorAll('.orden-link').forEach(el => {
     el.addEventListener('click', () => openOrdenModal(el.dataset.orden));
   });
-  document.querySelectorAll('.cal-order-chip').forEach(el => {
-    el.addEventListener('click', () => openOrdenModal(el.dataset.orden));
-  });
   const fileVentas = document.getElementById('fileVentas');
   if(fileVentas) fileVentas.addEventListener('change', e => handleStockOptimoFile(e.target.files[0]));
   const resetAbastBtn = document.getElementById('resetAbastBtn');
@@ -2718,9 +3036,9 @@ async function init(){
     supabaseClient.auth.onAuthStateChange(() => {
       // No se llama a Supabase dentro del callback (puede bloquearse): se agenda para después.
       setTimeout(async () => {
-        const antes = state.rol;
+        const antes = state.roles.join('|');
         await refreshRol();
-        if(antes !== state.rol){ await loadProd(); render(); }
+        if(antes !== state.roles.join('|')){ await loadProd(); render(); }
       }, 0);
     });
   }
@@ -2735,10 +3053,11 @@ async function init(){
     loadProd()
   ]);
   state.pedidos = (pedidos || []).filter(r => !esFlete(r)).map(r => ({...r,
+    cliente: fixEnc(r.cliente), descripcion: fixEnc(r.descripcion),
     fechaPedido: r.fechaPedido ? new Date(r.fechaPedido) : null,
     fechaCompromiso: r.fechaCompromiso ? new Date(r.fechaCompromiso) : null
   }));
-  state.stock = (stock || []).filter(r => !esFlete(r));
+  state.stock = (stock || []).filter(r => !esFlete(r)).map(r => r.descripcion ? ({...r, descripcion: fixEnc(r.descripcion)}) : r);
   state.meta = meta || null;
   state.abastecimiento = (abastecimiento || []).filter(r => !esFlete(r));
   state.abastMeta = abastMeta || null;
