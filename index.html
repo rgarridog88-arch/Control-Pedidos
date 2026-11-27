@@ -258,6 +258,21 @@
   .pseg.plan{background:#ECEDF0;color:#555B66;}
   .pseg.stock{background:var(--teal-bg);color:var(--teal);}
   .pseg.late{background:var(--rust-bg);color:var(--rust);}
+  /* columna Producción de Pendientes, simplificada: Cubierto / Falta despachar (enlace al avance) */
+  .tbl-pendientes td.prod-col.est-col{white-space:nowrap;}
+  .est-chip{display:inline-block;padding:2px 10px;border-radius:12px;font:600 11px 'IBM Plex Mono',monospace;white-space:nowrap;border:1px solid transparent;line-height:1.3;}
+  .est-chip.cubierto{background:#D7F5E6;color:#00724A;}
+  .est-chip.falta{background:var(--amber-bg);color:#8A5200;}
+  button.est-chip{font-family:'IBM Plex Mono',monospace;cursor:pointer;}
+  .est-chip.falta-link::after{content:' ›';font-weight:700;}
+  .est-chip.falta-link:hover,.est-chip.falta-link:focus-visible{border-color:var(--amber);box-shadow:0 0 0 2px rgba(217,142,63,.22);outline:none;}
+  /* ventana de avance abierta directo desde la tabla */
+  .avance-box{background:#FBFAF6;border:1px solid var(--line);border-radius:6px;overflow:hidden;}
+  .modal-box h3.avance-h3{padding-right:92px;}
+  .avance-msg{padding:18px 18px 20px 18px;font-size:13.5px;line-height:1.5;color:var(--ink);}
+  .avance-msg b{font-weight:600;}
+  .avance-orden{background:none;border:none;padding:0;cursor:pointer;color:var(--teal);font:600 12.5px 'IBM Plex Mono',monospace;text-decoration:underline;text-decoration-style:dotted;}
+  .avance-orden:hover{color:var(--amber);}
   .stage-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
   .stage-card{flex:1;min-width:128px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;}
   .stage-card:hover{border-color:var(--amber);}
@@ -368,6 +383,8 @@
     .tbl-pendientes td.fecha-vencida{background:none !important;color:#000 !important;font-weight:700 !important;text-decoration:underline;}
     a, .orden-link{color:#000 !important;text-decoration:none !important;}
     .pseg{background:none !important;color:#000 !important;padding:0 4px 0 0 !important;font-weight:600;}
+    .est-chip{background:none !important;color:#000 !important;border:none !important;box-shadow:none !important;padding:0 !important;font-weight:600;}
+    .est-chip.falta-link::after{content:'' !important;}
     .toast{display:none !important;}
   }
 
@@ -1584,11 +1601,11 @@ function viewPendientes(){
           <col style="width:8%">
           <col style="width:9%">
           <col style="width:7%">
-          <col style="width:${state.prodReady ? 21 : 31}%">
+          <col style="width:${state.prodReady ? 19 : 31}%">
           <col style="width:5%">
           <col style="width:6%">
           <col style="width:6%">
-          ${state.prodReady ? '<col style="width:10%">' : ''}
+          ${state.prodReady ? '<col style="width:12%">' : ''}
         </colgroup>
         <thead><tr><th>N° Orden</th><th>Bodega</th><th>Fecha pedido</th><th>Fecha compromiso</th><th>N° Documento</th><th class="cliente-col">Cliente</th><th>SKU</th><th>Descripción</th><th>Pedido</th><th>Asignado</th><th>Faltante</th>${state.prodReady ? '<th>Producción</th>' : ''}</tr></thead>
         <tbody>
@@ -1609,7 +1626,7 @@ function viewPendientes(){
             <td class="mono">${r.cantidad}</td>
             <td class="mono ${cubierto ? 'cell-cubierto':''}"><span class="tip" data-tip="Pedido total SKU: ${r.pedidoTotal} · Asignado total: ${r.asignadoTotal} · Stock que quedará: ${r.stockFinal}">${r.asignado}</span></td>
             <td class="mono ${cubierto ? 'cell-cubierto':''}">${r.faltante > 0 ? r.faltante : '—'}</td>
-            ${state.prodReady ? `<td class="prod-col">${prodChipHtml(r)}</td>` : ''}
+            ${state.prodReady ? `<td class="prod-col est-col">${estadoCellHtml(r)}</td>` : ''}
           </tr>`;
         }).join('')}
         </tbody>
@@ -1999,6 +2016,20 @@ function prodChipHtml(it){
 }
 function prodText(it){
   return prodInfo(it).segs.map(s => s.t).join(' | ');
+}
+// Columna "Producción" de Pendientes por despachar, simplificada a dos estados:
+//   Cubierto        → el stock alcanza para esa línea.
+//   Falta despachar → enlace que abre directo el avance de esa línea (sin entrar al detalle de la orden).
+// El detalle por etapa sigue disponible al pasar el cursor, en la vista Producción y en el Excel exportado.
+function estadoCellHtml(it){
+  if(it.faltante <= 0) return '<span class="est-chip cubierto">Cubierto</span>';
+  const info = prodInfo(it);
+  if(info.kind === 'sinprod'){
+    return '<span class="est-chip falta" title="Producto de reventa: no pasa por producción, se despacha cuando llega stock a la bodega">Falta despachar</span>';
+  }
+  const det = prodTitle(info);
+  const tip = 'Ver el estado de avance de este pedido' + (det ? '\n' + det : '');
+  return `<button type="button" class="est-chip falta falta-link" data-act="ver-avance" data-key="${escapeAttr(it.lineKey)}" title="${escapeAttr(tip)}">Falta despachar</button>`;
 }
 
 // ---------- avisos breves (con "Deshacer") ----------
@@ -2660,6 +2691,8 @@ async function onMainClick(e){
   } else if(act === 'plan-release'){
     const keys = [...state.planSel].filter(k => planFiltered().some(i => i.lineKey === k));
     if(keys.length) prodSetEstado(keys, 'EN PROCESO');
+  } else if(act === 'ver-avance'){
+    openAvanceModal(t.dataset.key);
   } else if(act === 'prod-refresh'){
     await loadProd();
     render();
@@ -2883,6 +2916,32 @@ function openOrdenModal(numeroOrden){
     if(abrir) trkAjustarAncho();
     if(abrir && row.scrollIntoView) row.scrollIntoView({block:'nearest', behavior:'smooth'});
   }));
+}
+
+// Avance de UNA línea abierto directo desde la tabla de Pendientes (sin pasar por el detalle de la orden).
+function openAvanceModal(lineKey){
+  const it = buildOrderLines().find(x => x.lineKey === lineKey);
+  if(!it) return;
+  const info = prodInfo(it);
+  let cuerpo;
+  if(info.p){
+    cuerpo = prodTrackHtml(it, info);
+  } else {
+    cuerpo = `<div class="avance-msg"><b>Aún sin clasificar.</b> Este pedido todavía no está en el plan de producción: Supply Chain no lo ha asignado. Cuando pase a <b>EN PROCESO</b>, aquí verás el avance etapa por etapa.</div>`;
+  }
+  const nLineas = state.pedidos.filter(r => (r.numeroOrden || '') === it.numeroOrden).length;
+  document.getElementById('ordenModalBox').innerHTML = `
+    <button class="modal-close" id="ordenModalClose">✕ cerrar</button>
+    <h3 class="avance-h3">Avance de producción · Orden N° ${escapeAttr(it.numeroOrden || '—')}</h3>
+    <div class="modal-cliente">Cliente: <b>${escapeAttr(it.cliente || '—')}</b></div>
+    <div class="modal-sub">${escapeAttr(it.sku)} · ${escapeAttr(it.descripcion || '—')} · Sucursal ${escapeAttr(sucLabel(it.sucursal))}</div>
+    <div class="avance-box">${cuerpo}</div>
+    ${it.numeroOrden && nLineas > 1 ? `<div class="modal-total"><button type="button" class="avance-orden" id="avanceVerOrden">Ver la orden completa (${nLineas} SKU) ›</button></div>` : ''}
+  `;
+  document.getElementById('ordenModalOverlay').classList.remove('hidden');
+  document.getElementById('ordenModalClose').addEventListener('click', closeOrdenModal);
+  const bo = document.getElementById('avanceVerOrden');
+  if(bo) bo.addEventListener('click', () => openOrdenModal(it.numeroOrden));
 }
 
 // La fila desplegable ocupa todo el ancho de la tabla; en el teléfono la tabla es más ancha que la
